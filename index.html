@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hage 2027: en rolig sesongplan og en lokal hagedagbok, fra frø til innhøsting i nord.">
+  <meta name="theme-color" content="#254b3b">
+  <title>Hage 2027 — En vekstsesong i nord</title>
+  <link rel="icon" href="./leaf.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Hopp til innhold</a>
+  <header class="site-header">
+    <a class="brand" href="./"><img src="./leaf.svg" width="32" height="32" alt=""> Hage <span>2027</span></a>
+    <nav aria-label="Hovedmeny"><a href="#plan">Sesongplan</a><a href="#vekster">Vekster</a><a href="#dagbok">Dagbok</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Mellom fjell og fjord · Salten</p>
+        <h1 id="hero-title">En vekstsesong<br><em>i nord.</em></h1>
+        <p class="intro">Fra de første frøene til det siste glasset med syltetøy. Et sted for små planer, ekte erfaringer og gleden ved å se noe gro.</p>
+        <a class="button" href="#dagbok">Skriv et lite notat <span aria-hidden="true">↗</span></a>
+        <p class="hero-caption">To hager. Én sesong. Litt om gangen.</p>
+      </div>
+      <div class="garden-art" aria-hidden="true">
+        <svg viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="222" cy="225" r="177" fill="#e5e9d9"/>
+          <circle cx="322" cy="116" r="37" fill="#d6a76a"/>
+          <path d="M35 311 121 214 178 270 255 169 405 311Z" fill="#a8b9a5"/>
+          <path d="m149 311 106-142 45 54-41-17-21 32-17-10-46 83Z" fill="#cdd6c5"/>
+          <path d="M31 336Q157 284 267 332T410 327V391H31Z" fill="#75957b"/>
+          <path d="M49 382Q225 331 393 380" fill="none" stroke="#254b3b" stroke-width="3"/>
+          <g fill="none" stroke="#254b3b" stroke-width="5" stroke-linecap="round">
+            <path d="M223 393V214M223 295Q172 257 167 217M223 330Q281 298 292 241M223 257Q259 228 268 193"/>
+          </g>
+          <g fill="#416b48">
+            <path d="M221 273Q156 276 151 207Q211 204 221 273Z"/>
+            <path d="M228 316Q297 319 310 235Q240 240 228 316Z"/>
+            <path d="M224 238Q225 176 281 172Q288 225 224 238Z"/>
+            <path d="M220 220Q167 202 181 155Q233 167 220 220Z"/>
+          </g>
+          <g fill="#e1b15b"><circle cx="112" cy="351" r="9"/><circle cx="338" cy="356" r="7"/><circle cx="359" cy="367" r="5"/></g>
+          <text x="220" y="440" text-anchor="middle" fill="#254b3b" font-family="Georgia, serif" font-size="19" font-style="italic">Rom for å vokse</text>
+        </svg>
+      </div>
+    </section>
+    <aside class="microstep" aria-labelledby="micro-title">
+      <span class="pill">2 minutter</span>
+      <div><h2 id="micro-title">Et lite første steg</h2><p>Ta et bilde av vekstlysene og behold originalen i ditt private bildearkiv. Ingen rydding, ingen stor oppgave.</p></div>
+      <a href="#dagbok">Noter når det er gjort <span aria-hidden="true">→</span></a>
+    </aside>
+    <section id="plan" class="section">
+      <div class="section-heading"><div><p class="eyebrow">Et rolig overblikk</p><h2>Sesongen, litt om gangen</h2></div><span class="muted">Foreløpig plan · 2027</span></div>
+      <p class="section-intro">Dette er retning, ikke frister. Såing og utplanting tilpasses sorter, lys, jordtemperatur og faktisk frostfare i nord.</p>
+      <div id="season-list" class="season-grid"></div>
+    </section>
+    <section id="vekster" class="section">
+      <div class="section-heading"><div><p class="eyebrow">Det vi har bestemt</p><h2>En liten start på dyrkingsplanen</h2></div></div>
+      <div id="crop-list" class="crop-grid"></div>
+      <p class="muted">Tomat, agurk, andre potetsorter, blomster og forsøk er fortsatt idéer — ikke vedtatte planer.</p>
+    </section>
+    <section id="dagbok" class="section diary-section">
+      <div class="section-heading"><div><p class="eyebrow">Ta vare på det som skjer</p><h2>Hagedagboken</h2></div><span class="pill">Bare i din nettleser</span></div>
+      <p class="section-intro">Et lite notat er nok. Skill det du har sett fra det du har bestemt eller bare vurderer. Ingen målinger eller avlinger er registrert på forhånd.</p>
+      <div class="diary-layout">
+        <form id="diary-form">
+          <div class="form-row">
+            <label>Dato<input type="date" id="date" name="date" required></label>
+            <label>Sted<select name="place"><option>Hjemme</option><option>Hytta</option><option>Natur og kjøkken</option></select></label>
+          </div>
+          <label>Type notat<select name="kind"><option>Observasjon</option><option>Beslutning</option><option>Idé</option></select></label>
+          <label>Hva vil du huske?<textarea name="text" rows="5" maxlength="4000" required placeholder="Hva skjedde, hva la du merke til, eller hva vil du prøve?"></textarea></label>
+          <button class="button" type="submit">Lagre notat</button>
+          <p class="muted small">Notater deles ikke med GitHub eller andre enheter. Nettleserdata kan forsvinne: eksporter jevnlig. Bilder lagres separat i ditt eget arkiv.</p>
+        </form>
+        <div>
+          <div class="diary-tools"><button id="export" class="secondary" type="button">Eksporter dagbok</button><label class="secondary import-label">Importer dagbok<input id="import" type="file" accept=".json,application/json"></label></div>
+          <p id="message" role="status" aria-live="polite"></p>
+          <div id="entries"></div>
+        </div>
+      </div>
+    </section>
+    <section class="book-note"><p class="eyebrow">Fra dagbok til hagebok</p><h2>Årets små notater.<br>Neste vinters fortelling.</h2><p>Planen er å samle sesongen i en illustrert bok: de to hagene, det som lykkes, det som ikke gjør det, og maten vi lager underveis.</p></section>
+    <noscript><p class="notice">Aktiver JavaScript for å se dyrkingsplanen og bruke den lokale dagboken.</p></noscript>
+  </main>
+  <footer><span>Hage 2027 · En vekstsesong i nord</span><span>Ingen analyseverktøy. Ingen konto. Små steg.</span></footer>
+</body>
+</html>
