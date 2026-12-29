@@ -22,8 +22,8 @@ Ingen personlige gallerier eller særskilte rettigheter er laget.
 Pages har ingen backend og viser derfor bare lenken til Azure.
 
 Invitasjoner opprettet i Azure blir **ikke sendt på e-post automatisk**.
-Administrator må dele hver personlige lenke med riktig mottaker, for
-eksempel på e-post eller melding. Mottakeren åpner lenken og logger inn
+Bruk `scripts/invite-family.ps1` for å opprette og sende personlige lenker
+via Azure Communication Services Email. Mottakeren åpner lenken og logger inn
 med kontoen invitasjonen gjelder. For Microsoft må adressen være knyttet
 til en Microsoft-konto. Lenken gjelder i høyst sju dager; ved utløp må
 en ny opprettes. Vanlig innlogging erstatter ikke dette første steget.
@@ -270,6 +270,41 @@ eller deploylogger. Administrator kan fjerne rollen i Role management.
 Allerede utstedte fil-SAS kan leve til utløp etter tilbakekalling.
 Innlogget testing for virkelige kontoer krever eierens egen innlogging;
 passord skal ikke samles inn eller automatiseres.
+
+#### Send invitasjonen på e-post
+
+E-posttjenesten `hage-2027-email` og avsenderressursen
+`hage-2027-invitations` ligger i samme ressursgruppe, med datalagring i
+Europa. Det Azure-administrerte domenet har visningsnavnet **Hage 2027**.
+Ingen fast månedsplan eller eget domene er nødvendig; utsending faktureres
+per e-post og datamengde. Åpnings- og klikksporing er deaktivert.
+
+Lag en privat JSON-fil **utenfor repositoriet** med en liste av objekter
+med `name`, `email`, `provider` (`AAD` eller `GitHub`) og `userDetails`.
+For Microsoft må `userDetails` være samme adresse som `email`; for GitHub
+er det brukernavnet. Kjør lokalt etter `az login`, med Azure CLI sin
+`communication`-utvidelse installert:
+
+```powershell
+pwsh -File .\scripts\invite-family.ps1 `
+  -RecipientsFile C:\PRIVATE\recipients.json `
+  -OutputFile C:\PRIVATE\invitations-new.json
+```
+
+Skriptet oppretter lenker med sju dagers frist, sender én e-post per
+mottaker og lagrer lenke og utsendingsstatus privat. Nøkkelen brukes bare
+i prosessmiljøet og legges ikke i resultatfilen eller nettsiden.
+Resultatfilen må være ny. Ved feil: les eksisterende resultat før ny
+utsending, slik at en uavklart utsending ikke blir sendt dobbelt.
+
+`Succeeded` betyr at e-posttjenesten har tatt imot meldingen, ikke at
+mottakeren har lest eller godtatt invitasjonen. Leveringsrapporter går
+via Event Grid til den private Storage-køen `invitation-delivery` og
+utløper etter sju dager. Rapporttypen er bare
+`Microsoft.Communication.EmailDeliveryReportReceived`.
+Bekreft `Delivered` der; akseptert familietilgang sjekkes separat med
+`az staticwebapp users list`. Utløpsfristen gjelder lenken, ikke tilgangen
+etter at invitasjonen er godtatt.
 
 ## Sikkerhetskopi og eksport
 
