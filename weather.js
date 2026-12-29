@@ -15,7 +15,7 @@ const quality = code => code === 0 ? "Kontrollert" : code === 1 ? "Korrigert ell
 const period = sample => `${instant(sample.periodStart)}–${instant(sample.periodEnd)} · ${quality(sample.qualityCode)}`;
 
 export function createWeather() {
-  let busy = false;
+  let requestVersion = 0;
   let data = null;
   const status = text => { $("#weather-status").textContent = text; };
   function query(download = false) {
@@ -96,20 +96,26 @@ export function createWeather() {
       }
     }
     status(data.lastCompletedAt ? `Sist hentet fra MET: ${instant(data.lastCompletedAt)}.`
-      : "Værjobben har ikke hentet målinger ennå.");
+      : "Ingen fullført henting er registrert ennå. Oppdater visningen om litt.");
     if (data.lastCompletedAt && Date.now() - Date.parse(data.lastCompletedAt) > 48 * 3600000) {
       status(`Siste henting var ${instant(data.lastCompletedAt)}. Værjobben har ikke oppdatert på over to døgn.`);
     }
     $("#weather-download").disabled = false;
   }
   async function refresh() {
-    if (busy) return;
-    busy = true;
+    const version = ++requestVersion;
     $("#weather-refresh").disabled = true;
     $("#weather-download").disabled = true;
-    try { data = await read(); render(); }
-    catch (error) { status(error.message); }
-    finally { busy = false; $("#weather-refresh").disabled = false; }
+    try {
+      const next = await read();
+      if (version !== requestVersion) return;
+      data = next;
+      render();
+    } catch (error) {
+      if (version === requestVersion) status(error.message);
+    } finally {
+      if (version === requestVersion) $("#weather-refresh").disabled = false;
+    }
   }
   $("#weather-station").addEventListener("change", refresh);
   $("#weather-period").addEventListener("change", refresh);
