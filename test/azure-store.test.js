@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { randomUUID, createHash } from "node:crypto";
+import { todayISO } from "../timeline-model.js";
 
 test("live private Azure persistence, SAS upload, byte-exact final copy, CAS and task lock", {
   skip: !process.env.ARCHIVE_STORAGE_CONNECTION_STRING
@@ -46,12 +47,18 @@ test("live private Azure persistence, SAS upload, byte-exact final copy, CAS and
     assert.equal((await new AzureStore().get(done.body.id)).bookCandidate, true);
     assert.ok((await store.list("")).items.some((item) => item.rowKey === done.body.id));
     const task = await handler(request("POST", "task", undefined, { name: `Synthetic ${randomUUID()}`, place: "Annet",
-      notes: "", photoIds: [done.body.id], dueDate: "", period: "", completed: false, phase: 1, dependsOn: [] }));
+      notes: "", photoIds: [done.body.id], dueDate: "", period: "", completed: false, phase: 1, dependsOn: [],
+      plannedStart: "2027-01-01", plannedEnd: "2027-01-03", durationDays: 3, conditionsRequired: true }));
     assert.equal(task.status, 201, JSON.stringify(task.body));
     records.push(["task", task.body.id]);
     const completed = await handler(request("PATCH", "task", task.body.id, { ...task.body, completed: true }));
     assert.equal(completed.status, 200, JSON.stringify(completed.body));
-    assert.equal((await store.get(task.body.id, "task")).completed, true);
+    const persisted = await new AzureStore().get(task.body.id, "task");
+    assert.equal(persisted.completed, true);
+    assert.equal(persisted.baselineStart, "2027-01-01");
+    assert.equal(persisted.baselineEnd, "2027-01-03");
+    assert.equal(persisted.actualEnd, todayISO());
+    assert.equal(persisted.conditionsRequired, true);
     const prompt = await handler(request("POST", "prompt", undefined, { name: "Synthetic prompt", prompt: " exact\nprompt " }));
     assert.equal(prompt.status, 201, JSON.stringify(prompt.body));
     records.push(["prompt", prompt.body.id]);

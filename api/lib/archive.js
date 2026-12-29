@@ -1,4 +1,5 @@
 const { randomUUID } = require("node:crypto");
+const { scheduleFields } = require("./task-schedule");
 
 const MAX_SIZE = 250 * 1024 * 1024;
 const MAX_PREVIEW = 1024 * 1024;
@@ -57,7 +58,7 @@ function publicEntry(row) {
   };
 }
 const CATEGORIES = ["Frø", "Planter", "Vekstlys", "Verktøy", "Jord og gjødsel", "Vanning", "Annet"];
-function workspaceFields(body, kind) {
+function workspaceFields(body, kind, previous = {}, now = new Date()) {
   if (kind === "prompt") body = { place: "Annet", notes: "", photoIds: [], model: "", style: "",
     version: "", chapter: "", referenceNotes: "", batch: "", promptStatus: "Idé", ...body };
   const name = text(body.name, 160);
@@ -78,7 +79,7 @@ function workspaceFields(body, kind) {
         !Array.isArray(body.dependsOn) || body.dependsOn.length > 12 ||
         new Set(body.dependsOn).size !== body.dependsOn.length || body.dependsOn.some((id) => !ID.test(id))) fail(400, "Ugyldig fase eller avhengighet.");
     Object.assign(fields, { dueDate, period: body.period, completed: body.completed,
-      phase: body.phase, dependsOn: JSON.stringify(body.dependsOn) });
+      phase: body.phase, dependsOn: JSON.stringify(body.dependsOn), ...scheduleFields(body, previous, now) });
   } else if (kind === "inventory") {
     if (!CATEGORIES.includes(body.category)) fail(400, "Ugyldig kategori.");
     const quantity = text(body.quantity, 30);
@@ -149,7 +150,8 @@ function createHandler(store, clock = () => new Date()) {
           return { status: 200, headers, body: { items: page.items.map(publicWorkspace), cursor: page.cursor } };
         }
         if ((req.method === "POST" && !id) || (req.method === "PATCH" && id)) {
-          const fields = workspaceFields(body, action);
+          const previous = action === "task" && id ? await store.get(id, action) : {};
+          const fields = workspaceFields(body, action, previous, clock());
           for (const photoId of JSON.parse(fields.photoIds)) {
             if ((await store.get(photoId)).status !== "ready") fail(400, "Bare ferdige arkivbilder kan knyttes til en oppføring.");
           }

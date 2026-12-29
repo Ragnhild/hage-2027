@@ -33,6 +33,41 @@ og blir ikke sendt til familierommet.
 
 ### Først og senere
 
+**Årstidslinje** er synlig før innlogging på `#tidslinje`. Klikk en måned
+i årsaksen eller velg den i månedsfeltet. Månedsvisningen har knapper for
+sju-dagersperioder; «Zoom ut» går tilbake til måned/år og «Hele 2027»
+nullstiller zoomen. Pilene bytter periode. På mobil rulles diagrammet
+vannrett inni sitt eget felt. Januar–desember har egne foreløpige
+forventninger fra sesongplanen, ikke oppdiktede observasjoner.
+
+Etter innlogging vises familiens oppgaver og hagefilter. Hele
+avhengighetsgrafen beregnes før filtrering, også når en forutsetning
+hører til en annen hage. Årets milepæler viser både det grove
+sesongvinduet og spennet til tidfestede oppgaver i fasen.
+
+Oppgaver har planlagt start/slutt, valgfri varighet, faktisk oppstart
+og fullføring, tidligste tillatte start og valg for fastlåst tidsrom
+og bekreftede lokale forhold. Første tidfestede plan beholdes som
+opprinnelig plan. Senere manuelle planendringer overskriver ikke den.
+Gamle enkeltdatoer vises fortsatt; oppgaver uten dato forblir utidfestet.
+
+Tre separate spor viser opprinnelig plan, oppdatert forventning og
+registrerte faktiske datoer. Fullføring setter dagens norske dato når
+familien selv krysser av og ikke har oppgitt en dato. Eldre fullførte
+oppgaver får ingen oppdiktet ferdigdato. Faktiske datoer kan korrigeres.
+«Startet i dag» registrerer oppstart uten å fullføre oppgaven.
+
+Prognosen beregnes ved lasting/oppdatering og etter lagret fremdrift:
+avhengige oppgaver kan flyttes tidligere eller senere med opprinnelig
+planlagt mellomrom beholdt. Ikke-startede, passerte tidsrom forventes
+tidligst fra i dag. Startede oppgavers faktiske oppstart flyttes aldri.
+Fastlåste datoer står fast og viser advarsel ved konflikt. Væravhengige
+oppgaver fremskyndes ikke før forholdene er bekreftet og respekterer
+tidligste start. Uavklarte forutsetninger viser manglende tidfesting,
+ikke falskt presise datoer. Prognosen er et anslag, ikke en værmelding
+eller automatisk registrering. Den endrer ikke lagrede planer/fakta.
+Prognoser utenfor 2027 vises med dato under diagrammet.
+
 Seks foreslåtte faser: Kartlegg → Prioriter og velg → Så og klargjør →
 Plant og følg opp → Høst og dokumenter → Bokarbeid. Grove måneder er
 referanser, ikke faste sådatoer. Oppgaver har fase, sted, valgfri dato,

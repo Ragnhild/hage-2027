@@ -15,7 +15,7 @@
   <a class="skip-link" href="#main">Hopp til innhold</a>
   <header class="site-header">
     <a class="brand" href="./"><img src="./leaf.svg" width="32" height="32" alt=""> Hage <span>2027</span></a>
-    <nav aria-label="Hovedmeny"><a href="#plan">Sesongplan</a><a href="#vekster">Vekster</a><a href="#familierom">Familierom</a><a href="#dagbok">Dagbok</a></nav>
+    <nav aria-label="Hovedmeny"><a href="#tidslinje">Årstidslinje</a><a href="#plan">Sesongplan</a><a href="#vekster">Vekster</a><a href="#familierom">Familierom</a><a href="#dagbok">Dagbok</a></nav>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
@@ -53,6 +53,28 @@
       <div><h2 id="micro-title">Et lite første steg</h2><p>Ta et bilde av vekstlysene og behold originalen i familiens private bildearkiv. Ingen rydding, ingen stor oppgave.</p></div>
       <a href="#dagbok">Noter når det er gjort <span aria-hidden="true">→</span></a>
     </aside>
+    <section id="tidslinje" class="section" aria-labelledby="timeline-title">
+      <div class="section-heading"><div><p class="eyebrow">Hele året · zoom inn på det som kommer</p><h2 id="timeline-title">En levende årstidslinje</h2></div><span class="pill">2027</span></div>
+      <p class="section-intro">Se milepælene for hele året, eller zoom inn på en måned og en uke. Familiens tidfestede oppgaver følger registrert fremdrift og forutsetninger. Opprinnelig plan og faktiske datoer beholdes.</p>
+      <div class="timeline-toolbar" role="group" aria-label="Tidslinjevisning">
+        <button id="timeline-year" class="secondary" type="button">Hele 2027</button>
+        <button id="timeline-zoom-out" class="secondary" type="button">Zoom ut</button>
+        <button id="timeline-previous" class="secondary" type="button" aria-label="Forrige periode">←</button>
+        <button id="timeline-next" class="secondary" type="button" aria-label="Neste periode">→</button>
+        <label>Måned<select id="timeline-month"><option value="">Hele året</option></select></label>
+        <label>Hage / drivhus<select id="timeline-place"><option value="">Alle hager</option></select></label>
+      </div>
+      <h3 id="timeline-heading" class="workspace-title" aria-live="polite">Hele 2027</h3>
+      <p id="timeline-description" class="muted"></p>
+      <div id="timeline-weeks" class="diary-tools" role="group" aria-label="Zoom inn på uke"></div>
+      <div class="timeline-legend"><span class="legend-baseline">Opprinnelig plan / foreløpig sesongvindu</span><span class="legend-forecast">Oppdatert forventning</span><span class="legend-actual">Registrerte faktiske datoer</span></div>
+      <div class="timeline-scroll" tabindex="0" role="region" aria-label="Tidslinjediagram, kan rulles vannrett"><div id="timeline-chart"></div></div>
+      <p id="timeline-access" class="muted"></p>
+      <div id="timeline-unscheduled" class="diary-tools" aria-label="Oppgaver utenfor visningen eller uten tidsrom"></div>
+      <aside id="timeline-expectations" class="notice"></aside>
+      <p class="muted">Forventningen flyttes langs avhengighetene når fremdrift registreres. Fastlåste datoer flyttes ikke. Væravhengige oppgaver fremskyndes ikke før forholdene er bekreftet; ingen værdata eller oppgaver registreres automatisk.</p>
+      <a href="#familierom" class="secondary">Logg inn / registrer oppgaver og fremdrift</a>
+    </section>
     <section id="plan" class="section">
       <div class="section-heading"><div><p class="eyebrow">Et rolig overblikk</p><h2>Sesongen, litt om gangen</h2></div><span class="muted">Foreløpig plan · 2027</span></div>
       <p class="section-intro">Dette er retning, ikke frister. Såing og utplanting tilpasses sorter, lys, jordtemperatur og faktisk frostfare i nord.</p>
@@ -78,9 +100,10 @@
         <div class="diary-tools"><button id="refresh-archive" class="secondary" type="button">Oppdater familierommet</button><button id="export-archive" class="secondary" type="button">Eksporter samlet manifest</button></div>
         <p class="muted">Stedene er ikke begrenset til hjemme og hytta. Skriv egne navn på hager, drivhus eller bed. Lagrede steder blir forslag i stedsfeltene for alle i familierommet.</p>
         <datalist id="archive-places"><option value="Hjemme"></option><option value="Hytta"></option><option value="Annet"></option></datalist>
-        <nav class="workspace-nav" aria-label="Familierom"><a href="#tidslinje">Først og senere</a><a href="#beholdning">Det vi har</a><a href="#bilder">Bildearkiv</a><a href="#illustrasjoner">Promptbibliotek</a></nav>
-        <section id="tidslinje" class="section">
-          <h3 class="workspace-title">Først kartlegge. Så velge. Litt om gangen.</h3>
+        <nav class="workspace-nav" aria-label="Familierom"><a href="#tidslinje">Årstidslinje</a><a href="#oppgaver">Oppgaver og fremdrift</a><a href="#beholdning">Det vi har</a><a href="#bilder">Bildearkiv</a><a href="#illustrasjoner">Promptbibliotek</a></nav>
+        <section id="oppgaver" class="section">
+          <h3 class="workspace-title">Delte oppgaver og fremdrift</h3>
+          <details><summary>Om de seks sesongfasene</summary>
           <p class="muted">Fasene under er forslag, ikke bekreftet arbeid eller frister. Månedene er grove referanser: lys, temperatur, sort og lokale forhold bestemmer når det er riktig å så og plante. Ingen automatiske påminnelser.</p>
           <ol class="phase-grid">
             <li><h4>1 · Kartlegg</h4><p>Januar, som referanse. Vekstlys, frø og utstyr. Mål bed og hytteareal; avklar vannkilden.</p></li>
@@ -90,6 +113,7 @@
             <li><h4>5 · Høst og dokumenter</h4><p>Juli–oktober. Ta vare på bilder, erfaringer, råvarer og oppskrifter underveis.</p></li>
             <li><h4>6 · Bokarbeid</h4><p>Etter sesongen. Velg originalbilder, bevar redigerte versjoner og vurder illustrasjoner.</p></li>
           </ol>
+          </details>
           <p class="notice">Avklar vekstlys før såplan; mål bed før plantetetthet; avklar vannkilde og areal før vanningskjøp. Knytt oppgaver til forutsetninger for å vise hva som venter. Ingenting avkrysses automatisk.</p>
           <details><summary>Små forslag — velg selv hva dere vil lagre</summary><div class="suggestions">
             <button type="button" class="secondary" data-task-suggestion="Fotografer og noter vekstlysene (2 minutter)">Vekstlys</button>
@@ -104,6 +128,16 @@
               <label>Oppgave<input name="name" maxlength="160" required></label>
               <div class="form-row"><label>Sted / hage<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label><label>Fase<select name="phase"><option value="1">1 · Kartlegg</option><option value="2">2 · Prioriter og velg</option><option value="3">3 · Så og klargjør</option><option value="4">4 · Plant og følg opp</option><option value="5">5 · Høst og dokumenter</option><option value="6">6 · Bokarbeid</option></select></label></div>
               <div class="form-row"><label>Fleksibel periode<select name="period"><option value="">Ikke valgt</option><option>Denne uka</option><option>Januar</option><option>Senere</option></select></label><label>Valgfri planlagt dato<input name="dueDate" type="date"></label></div>
+              <div class="form-row"><label>Planlagt start<input name="plannedStart" type="date"></label><label>Planlagt slutt<input name="plannedEnd" type="date"></label></div>
+              <details class="task-schedule-options"><summary>Varighet, faktiske datoer og lokale forhold</summary>
+                <label>Anslått varighet (dager, valgfri)<input name="durationDays" type="number" min="1" max="366" step="1" placeholder="Beregnes fra tidsrommet, ellers 1 dag"></label>
+                <div class="form-row"><label>Faktisk oppstart<input name="actualStart" type="date"></label><label>Faktisk fullført<input name="actualEnd" type="date"></label></div>
+                <label>Tidligste tillatte start<input name="earliestStart" type="date"></label>
+                <label class="check-label">Fastlåst planlagt tidsrom<input name="dateLocked" type="checkbox"></label>
+                <label class="check-label">Avhenger av vær eller jordforhold<input name="conditionsRequired" type="checkbox"></label>
+                <label class="check-label">Lokale forhold er kontrollert og klare<input name="conditionsReady" type="checkbox"></label>
+              </details>
+              <p class="muted small">Når du merker en oppgave ferdig, registreres dagens dato hvis du ikke har oppgitt en faktisk ferdigdato. Du kan korrigere datoene senere. Den første tidfestede planen beholdes som opprinnelig plan.</p>
               <label>Venter på (valgfritt, flere kan velges)<select name="dependsOn" multiple size="4"></select></label>
               <label>Notater<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
               <label class="check-label">Ferdig<input name="completed" type="checkbox"></label>

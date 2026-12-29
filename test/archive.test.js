@@ -222,6 +222,43 @@ test("dependency graphs reject self references, missing tasks and cycles without
   assert.equal(done.status, 200);
   assert.equal((await store.get(second.id, "task")).completed, false);
 });
+test("task schedule persists original baseline, actual progress and guards with concurrency and legacy compatibility", async () => {
+  const store = new MemoryStore();
+  const handler = createHandler(store, () => new Date("2027-01-05T12:00:00Z"));
+  const scheduled = { ...task, plannedStart: "2027-01-01", plannedEnd: "2027-01-10",
+    durationDays: null, earliestStart: "2027-01-01", dateLocked: false, conditionsRequired: true,
+    conditionsReady: false, actualStart: "", actualEnd: "" };
+  const created = await handler(req("POST", "task", undefined, scheduled));
+  assert.equal(created.status, 201);
+  assert.equal(created.body.durationDays, 10);
+  assert.equal(created.body.baselineStart, "2027-01-01");
+  const updated = await handler(req("PATCH", "task", created.body.id, { ...scheduled,
+    plannedStart: "2027-01-03", plannedEnd: "2027-01-12", etag: created.body.etag,
+    baselineStart: "2030-01-01", completed: true, actualStart: "2027-01-02" }));
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.baselineStart, "2027-01-01");
+  assert.equal(updated.body.baselineEnd, "2027-01-10");
+  assert.equal(updated.body.actualEnd, "2027-01-05");
+  assert.equal(updated.body.actualStart, "2027-01-02");
+  assert.equal((await handler(req("PATCH", "task", created.body.id, { ...scheduled, etag: created.body.etag }))).status, 409);
+  const legacyPayload = await handler(req("PATCH", "task", created.body.id, {
+    ...task, completed: true, etag: updated.body.etag
+  }));
+  assert.equal(legacyPayload.status, 200);
+  assert.equal(legacyPayload.body.plannedStart, "2027-01-03");
+  assert.equal(legacyPayload.body.actualEnd, "2027-01-05");
+  assert.equal(legacyPayload.body.conditionsRequired, true);
+  for (const changes of [{ plannedStart: "2027-02-30" }, { plannedEnd: "2026-01-01" },
+    { durationDays: 0 }, { durationDays: 367 }, { dateLocked: "yes" }, { actualStart: "2027-01-06" },
+    { actualEnd: "2027-01-04" }, { completed: true, actualStart: "2027-01-04", actualEnd: "2027-01-03" }]) {
+    assert.equal((await handler(req("POST", "task", undefined, { ...scheduled, ...changes }))).status, 400);
+  }
+  const legacy = await handler(req("POST", "task", undefined, { ...task, dueDate: "2027-03-01" }));
+  const changed = await handler(req("PATCH", "task", legacy.body.id, { ...task, plannedStart: "2027-03-02",
+    plannedEnd: "2027-03-03", etag: legacy.body.etag }));
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.baselineStart, "2027-03-01");
+});
 test("prompt library preserves exact text and links only explicitly labelled AI output", async () => {
   const store = new MemoryStore();
   const handler = createHandler(store);

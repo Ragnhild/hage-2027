@@ -1,4 +1,6 @@
 import { fileType, thumbnail, uploadBlocks, blobUrl } from "./photo-upload.js";
+import { createTimeline } from "./timeline.js";
+import { todayISO } from "./timeline-model.js";
 
 const $ = (selector) => document.querySelector(selector);
 const node = (tag, text, className) => {
@@ -13,6 +15,7 @@ let photos = [];
 const records = { task: [], inventory: [], prompt: [] };
 const drafts = { task: null, inventory: null, prompt: null };
 const phases = ["Kartlegg", "Prioriter og velg", "Så og klargjør", "Plant og følg opp", "Høst og dokumenter", "Bokarbeid"];
+const timeline = createTimeline((task) => editRecord("task", task));
 let busy = false;
 
 async function api(path = "", method = "GET", body) {
@@ -158,7 +161,11 @@ function workspaceFields(form, kind) {
   const result = { name: data.name, place: data.place, notes: data.notes,
     photoIds: Array.from(form.elements.photoIds.selectedOptions, (option) => option.value) };
   if (kind === "task") return { ...result, dueDate: data.dueDate, period: data.period, completed: form.elements.completed.checked,
-    phase: Number(data.phase), dependsOn: Array.from(form.elements.dependsOn.selectedOptions, (option) => option.value) };
+    phase: Number(data.phase), dependsOn: Array.from(form.elements.dependsOn.selectedOptions, (option) => option.value),
+    plannedStart: data.plannedStart, plannedEnd: data.plannedEnd, durationDays: data.durationDays ? Number(data.durationDays) : null,
+    earliestStart: data.earliestStart, actualStart: data.actualStart, actualEnd: data.actualEnd,
+    dateLocked: form.elements.dateLocked.checked, conditionsRequired: form.elements.conditionsRequired.checked,
+    conditionsReady: form.elements.conditionsReady.checked };
   if (kind === "inventory") return { ...result, category: data.category, quantity: data.quantity, unit: data.unit };
   return { ...result, prompt: data.prompt, model: data.model, style: data.style, version: data.version,
     chapter: data.chapter, referenceNotes: data.referenceNotes, outputId: data.outputId,
@@ -166,6 +173,7 @@ function workspaceFields(form, kind) {
 }
 function editRecord(kind, record) {
   const form = $(`#${kind}-form`);
+  if (kind === "task") form.reset();
   drafts[kind] = record;
   for (const [name, value] of Object.entries(record)) {
     const field = form.elements.namedItem(name);
@@ -202,13 +210,23 @@ function renderRecords(kind) {
       checked.addEventListener("change", async () => {
         checked.disabled = true;
         try {
-          await api(`/task/${record.id}`, "PATCH", { ...record, completed: checked.checked });
+          await api(`/task/${record.id}`, "PATCH", { ...record, completed: checked.checked,
+            actualEnd: checked.checked ? record.actualEnd || todayISO() : "" });
           await refresh();
           notify("Oppgavens status er lagret for alle.");
         } catch (error) { checked.checked = record.completed; notify(error.message); }
         finally { checked.disabled = false; }
       });
       card.append(label("Ferdig", checked));
+      if (record.actualStart || record.actualEnd) {
+        card.append(node("p", [record.actualStart ? `Faktisk oppstart: ${record.actualStart}` : "",
+          record.actualEnd ? `Faktisk fullført: ${record.actualEnd}` : ""].filter(Boolean).join(" · "), "muted"));
+      }
+      if (!record.completed && !record.actualStart) card.append(button("Startet i dag", async () => {
+        await api(`/task/${record.id}`, "PATCH", { ...record, actualStart: todayISO() });
+        await refresh();
+        notify("Faktisk oppstart er registrert. Tidslinjens forventning er oppdatert.");
+      }));
     }
     if (kind === "prompt") {
       const detail = node("details");
@@ -274,6 +292,7 @@ async function refresh() {
   renderRecords("task");
   renderRecords("inventory");
   renderRecords("prompt");
+  timeline.update(records.task, true);
 }
 function downloadJson(value, filename) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
