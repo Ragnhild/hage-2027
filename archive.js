@@ -60,6 +60,7 @@ function label(text, input) {
 function input(name, value, type = "text", maxLength = 120) {
   const field = node("input");
   Object.assign(field, { name, value: value || "", type, maxLength });
+  if (name === "place") field.setAttribute("list", "archive-places");
   return field;
 }
 function checkbox(name, checked) {
@@ -261,6 +262,14 @@ async function refresh() {
   records.task = tasks;
   records.inventory = inventory;
   records.prompt = prompts;
+  const places = [...new Set(["Hjemme", "Hytta", "Annet", ...photos.map((photo) => photo.place),
+    ...Object.values(records).flatMap((items) => items.map((item) => item.place))].filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "nb"));
+  $("#archive-places").replaceChildren(...places.map((place) => {
+    const option = node("option");
+    option.value = place;
+    return option;
+  }));
   renderPhotos();
   renderRecords("task");
   renderRecords("inventory");

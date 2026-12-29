@@ -18,12 +18,17 @@ function text(value, max) {
   }
   return value.trim();
 }
+function placeName(value) {
+  const place = text(value, 120);
+  if (/[\u0000-\u001f\u007f]/.test(value)) fail(400, "Stedsnavnet må være på én linje.");
+  return place;
+}
 function metadata(body) {
   const date = text(body.date, 10);
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) !== date)) fail(400, "Ugyldig dato.");
   if (typeof body.favorite !== "boolean" || typeof body.bookCandidate !== "boolean") fail(400, "Ugyldig utvalg.");
-  return { date, place: text(body.place, 120), caption: text(body.caption, 2000),
+  return { date, place: placeName(body.place), caption: text(body.caption, 2000),
     photographer: text(body.photographer, 120), favorite: body.favorite, bookCandidate: body.bookCandidate };
 }
 function authorize(req) {
@@ -51,14 +56,14 @@ function publicEntry(row) {
     mediaKind: row.mediaKind || "photo", createdAt: row.createdAt, etag: row.etag, hasPreview: Boolean(row.preview)
   };
 }
-const PLACES = ["Hjemme", "Hytta", "Annet"];
 const CATEGORIES = ["Frø", "Planter", "Vekstlys", "Verktøy", "Jord og gjødsel", "Vanning", "Annet"];
 function workspaceFields(body, kind) {
   if (kind === "prompt") body = { place: "Annet", notes: "", photoIds: [], model: "", style: "",
     version: "", chapter: "", referenceNotes: "", batch: "", promptStatus: "Idé", ...body };
   const name = text(body.name, 160);
-  if (!name || !PLACES.includes(body.place)) fail(400, "Navn og gyldig sted må fylles ut.");
-  const fields = { name, place: body.place, notes: text(body.notes, 2000) };
+  const place = placeName(body.place);
+  if (!name || !place) fail(400, "Navn og sted må fylles ut.");
+  const fields = { name, place, notes: text(body.notes, 2000) };
   if (!Array.isArray(body.photoIds) || body.photoIds.length > 12 ||
       new Set(body.photoIds).size !== body.photoIds.length || body.photoIds.some((id) => !ID.test(id))) {
     fail(400, "Velg høyst 12 forskjellige arkivbilder.");

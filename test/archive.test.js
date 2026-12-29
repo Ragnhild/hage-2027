@@ -165,12 +165,45 @@ test("tasks and inventory are cloud-shared, explicitly completed and linked to r
   assert.equal(stock.body.quantity, "2,5");
   assert.deepEqual(stock.body.photoIds, [image.id]);
   assert.equal((await createHandler(store)(req("GET", "inventory"))).body.items[0].name, inventory.name);
-  for (const changes of [{ category: "Fantasi" }, { quantity: "-1" }, { photoIds: [image.id, image.id] }, { place: "Ukjent" }]) {
+  for (const changes of [{ category: "Fantasi" }, { quantity: "-1" }, { photoIds: [image.id, image.id] }, { place: "" }]) {
     assert.equal((await handler(req("POST", "inventory", undefined, { ...inventory, ...changes }))).status, 400);
   }
   assert.equal((await handler(req("POST", "task", undefined, { ...task, completed: "yes" }))).status, 400);
   assert.equal((await handler(req("POST", "inventory", undefined, { ...inventory, photoIds: [id1] }))).status, 404);
   assert.equal((await handler(req("GET", "task"))).body.items[0].completed, true);
+});
+test("custom gardens persist across shared tasks, inventory, photos and prompts", async () => {
+  const store = new MemoryStore();
+  const handler = createHandler(store);
+  const place = "Hage C · Drivhus";
+  const image = await savedPhoto(store, handler, { place });
+  const entries = [
+    ["task", { ...task, place: ` ${place} ` }],
+    ["inventory", { ...inventory, place }],
+    ["prompt", { name: "Blomsterstudie", prompt: "Et botanisk motiv.", place }]
+  ];
+  for (const [kind, body] of entries) {
+    const created = await handler(req("POST", kind, undefined, body));
+    assert.equal(created.status, 201);
+    assert.equal(created.body.place, place);
+    const otherSession = createHandler(store);
+    assert.equal((await otherSession(req("GET", kind))).body.items[0].place, place);
+    const changed = await otherSession(req("PATCH", kind, created.body.id, {
+      ...body, place: "Hage D · Utebed", etag: created.body.etag
+    }));
+    assert.equal(changed.status, 200);
+    assert.equal(changed.body.place, "Hage D · Utebed");
+    for (const invalid of ["", " ", null, "x".repeat(121), "Et\nsted", "Et\tsted"]) {
+      assert.equal((await handler(req("POST", kind, undefined, { ...body, place: invalid }))).status, 400);
+    }
+  }
+  assert.equal((await handler(req("GET"))).body.items[0].place, place);
+  const updated = await handler(req("PATCH", "photo", image.id, { ...meta, place: "Hage D", etag: image.etag }));
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.place, "Hage D");
+  for (const invalid of [null, "x".repeat(121), "Et\nsted"]) {
+    assert.equal((await handler(req("POST", "prepare", undefined, { ...photo, place: invalid }))).status, 400);
+  }
 });
 test("dependency graphs reject self references, missing tasks and cycles without automatically completing", async () => {
   const store = new MemoryStore();

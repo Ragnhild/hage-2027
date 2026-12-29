@@ -24,7 +24,7 @@
         <h1 id="hero-title">Det veks og gror,<br><em>på 67 grader nord</em></h1>
         <p class="intro">Fra de første frøene til det siste glasset med syltetøy. Et sted for små planer, ekte erfaringer og gleden ved å se noe gro.</p>
         <a class="button" href="#dagbok">Skriv et lite notat <span aria-hidden="true">↗</span></a>
-        <p class="hero-caption">To hager. Én sesong. Litt om gangen.</p>
+        <p class="hero-caption">Flere hager. Én felles sesong. Litt om gangen.</p>
       </div>
       <div class="garden-art" aria-hidden="true">
         <svg viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
@@ -76,6 +76,8 @@
       <p id="archive-status" role="status" aria-live="polite"></p>
       <div id="family-workspace" hidden>
         <div class="diary-tools"><button id="refresh-archive" class="secondary" type="button">Oppdater familierommet</button><button id="export-archive" class="secondary" type="button">Eksporter samlet manifest</button></div>
+        <p class="muted">Stedene er ikke begrenset til hjemme og hytta. Skriv egne navn på hager, drivhus eller bed. Lagrede steder blir forslag i stedsfeltene for alle i familierommet.</p>
+        <datalist id="archive-places"><option value="Hjemme"></option><option value="Hytta"></option><option value="Annet"></option></datalist>
         <nav class="workspace-nav" aria-label="Familierom"><a href="#tidslinje">Først og senere</a><a href="#beholdning">Det vi har</a><a href="#bilder">Bildearkiv</a><a href="#illustrasjoner">Promptbibliotek</a></nav>
         <section id="tidslinje" class="section">
           <h3 class="workspace-title">Først kartlegge. Så velge. Litt om gangen.</h3>
@@ -100,7 +102,7 @@
             <form id="task-form">
               <p id="task-editing" class="eyebrow">Ny oppføring</p>
               <label>Oppgave<input name="name" maxlength="160" required></label>
-              <div class="form-row"><label>Sted<select name="place"><option>Hjemme</option><option>Hytta</option><option>Annet</option></select></label><label>Fase<select name="phase"><option value="1">1 · Kartlegg</option><option value="2">2 · Prioriter og velg</option><option value="3">3 · Så og klargjør</option><option value="4">4 · Plant og følg opp</option><option value="5">5 · Høst og dokumenter</option><option value="6">6 · Bokarbeid</option></select></label></div>
+              <div class="form-row"><label>Sted / hage<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label><label>Fase<select name="phase"><option value="1">1 · Kartlegg</option><option value="2">2 · Prioriter og velg</option><option value="3">3 · Så og klargjør</option><option value="4">4 · Plant og følg opp</option><option value="5">5 · Høst og dokumenter</option><option value="6">6 · Bokarbeid</option></select></label></div>
               <div class="form-row"><label>Fleksibel periode<select name="period"><option value="">Ikke valgt</option><option>Denne uka</option><option>Januar</option><option>Senere</option></select></label><label>Valgfri planlagt dato<input name="dueDate" type="date"></label></div>
               <label>Venter på (valgfritt, flere kan velges)<select name="dependsOn" multiple size="4"></select></label>
               <label>Notater<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
@@ -117,7 +119,7 @@
             <form id="inventory-form">
               <p id="inventory-editing" class="eyebrow">Ny oppføring</p>
               <label>Navn<input name="name" maxlength="160" required></label>
-              <div class="form-row"><label>Kategori<select name="category"><option>Frø</option><option>Planter</option><option>Vekstlys</option><option>Verktøy</option><option>Jord og gjødsel</option><option>Vanning</option><option>Annet</option></select></label><label>Sted<select name="place"><option>Hjemme</option><option>Hytta</option><option>Annet</option></select></label></div>
+              <div class="form-row"><label>Kategori<select name="category"><option>Frø</option><option>Planter</option><option>Vekstlys</option><option>Verktøy</option><option>Jord og gjødsel</option><option>Vanning</option><option>Annet</option></select></label><label>Sted / hage<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label></div>
               <div class="form-row"><label>Mengde (valgfri)<input name="quantity" inputmode="decimal" maxlength="30" placeholder="Ukjent kan stå tomt"></label><label>Enhet (valgfri)<input name="unit" maxlength="40" placeholder="stk., kg, poser …"></label></div>
               <label>Notater<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
               <label>Arkivbilder (valgfritt, høyst 12)<select name="photoIds" multiple size="4"></select></label>
@@ -131,7 +133,7 @@
           <p class="muted">Velg 1–50 filer, maks. 250 MiB per fil. JPEG, PNG og WebP får små forhåndsvisninger. HEIC/HEIF og Canon RAW (CR2/CR3), NEF, ARW, DNG, RAF, ORF og RW2 beholdes uendret, men kan mangle nettleserforhåndsvisning. RAW + JPEG er to separate originaler. Last opp JPEG-følgebildet i tillegg når du ønsker en synlig forhåndsvisning.</p>
           <form id="photo-upload">
             <label>Originalfiler<input name="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2" required></label>
-            <div class="form-row"><label>Dato (valgfri)<input name="date" type="date"></label><label>Sted (valgfritt)<input name="place" maxlength="120"></label></div>
+            <div class="form-row"><label>Dato (valgfri)<input name="date" type="date"></label><label>Sted / hage (valgfritt)<input name="place" list="archive-places" maxlength="120"></label></div>
             <div class="form-row"><label>Fotograf (valgfritt)<input name="photographer" maxlength="120"></label><label>Bildetype<select name="mediaKind"><option value="photo">Dokumentarisk foto</option><option value="illustration">AI-illustrasjon — ikke en observasjon</option></select></label></div>
             <label>Bildetekst<textarea name="caption" rows="3" maxlength="2000"></textarea></label>
             <div class="diary-tools"><label class="check-label">Favoritt<input name="favorite" type="checkbox"></label><label class="check-label">Kandidat til hageboka<input name="bookCandidate" type="checkbox"></label></div>
@@ -154,7 +156,7 @@
             <form id="prompt-form">
               <p id="prompt-editing" class="eyebrow">Ny oppføring</p>
               <label>Tittel / motiv<input name="name" maxlength="160" required></label>
-              <label>Sted / sammenheng<select name="place"><option>Hjemme</option><option>Hytta</option><option>Annet</option></select></label>
+              <label>Sted / sammenheng<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label>
               <label>Eksakt prompt<textarea name="prompt" rows="8" maxlength="6000" required></textarea></label>
               <div class="form-row"><label>Modell (valgfri, redigerbar)<input name="model" maxlength="160" placeholder="Modellen du faktisk brukte"></label><label>Versjon (valgfri)<input name="version" maxlength="80" placeholder="Utkast 1"></label></div>
               <label>Stil<input name="style" maxlength="160"></label><label>Tiltenkt bokkapittel<input name="chapter" maxlength="160"></label>
@@ -177,8 +179,9 @@
         <form id="diary-form">
           <div class="form-row">
             <label>Dato<input type="date" id="date" name="date" required></label>
-            <label>Sted<select name="place"><option>Hjemme</option><option>Hytta</option><option>Natur og kjøkken</option></select></label>
+            <label>Sted / hage<input name="place" list="diary-places" maxlength="120" value="Hjemme" required></label>
           </div>
+          <datalist id="diary-places"><option value="Hjemme"></option><option value="Hytta"></option><option value="Natur og kjøkken"></option></datalist>
           <label>Type notat<select name="kind"><option>Observasjon</option><option>Beslutning</option><option>Idé</option></select></label>
           <label>Hva vil du huske?<textarea name="text" rows="5" maxlength="4000" required placeholder="Hva skjedde, hva la du merke til, eller hva vil du prøve?"></textarea></label>
           <button class="button" type="submit">Lagre notat</button>
@@ -191,7 +194,7 @@
         </div>
       </div>
     </section>
-    <section class="book-note"><p class="eyebrow">Fra dagbok til hagebok</p><h2>Årets små notater.<br>Neste vinters fortelling.</h2><p>Planen er å samle sesongen i en illustrert bok: de to hagene, det som lykkes, det som ikke gjør det, og maten vi lager underveis.</p></section>
+    <section class="book-note"><p class="eyebrow">Fra dagbok til hagebok</p><h2>Årets små notater.<br>Neste vinters fortelling.</h2><p>Planen er å samle sesongen i en illustrert bok: hagene og drivhusene våre, det som lykkes, det som ikke gjør det, og maten vi lager underveis.</p></section>
     <noscript><p class="notice">Aktiver JavaScript for å se dyrkingsplanen og bruke den lokale dagboken.</p></noscript>
   </main>
   <footer><span>Hage 2027 · Det veks og gror, på 67 grader nord</span><span>Ingen analyseverktøy. Familiekonto bare for familierommet. Små steg.</span></footer>

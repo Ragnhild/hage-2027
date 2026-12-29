@@ -21,6 +21,16 @@ Alle inviterte bidrar til **samme** plan, beholdning og bildearkiv.
 Ingen personlige gallerier eller særskilte rettigheter er laget.
 Pages har ingen backend og viser derfor bare lenken til Azure.
 
+### Flere hager og drivhus
+
+Stedsfeltene er frie navn, ikke en fast liste over to hager. Bruk samme
+navn på oppgaver, beholdning, bilder og prompter som hører til samme hage,
+drivhus eller bed. Lagrede steder fra familierommet blir forslag i alle
+dets stedsfelt. Et navn kan være opptil 120 tegn på én linje.
+Eksisterende steder og registreringer beholdes; ingen migrering er nødvendig.
+Den lokale dagboken støtter også egne steder, men dens forslag er lokale
+og blir ikke sendt til familierommet.
+
 ### Først og senere
 
 Seks foreslåtte faser: Kartlegg → Prioriter og velg → Så og klargjør →

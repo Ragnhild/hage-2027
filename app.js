@@ -1,5 +1,5 @@
 import { crops, season } from "./content.js";
-import { readDiary, saveDiary, exportDiary, importDiary } from "./diary.js";
+import { places, readDiary, saveDiary, exportDiary, importDiary } from "./diary.js";
 
 const element = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -51,6 +51,12 @@ function persist(next) {
 }
 
 function render() {
+  const suggestions = [...new Set([...places, ...entries.map((entry) => entry.place)])].sort((a, b) => a.localeCompare(b, "nb"));
+  document.querySelector("#diary-places").replaceChildren(...suggestions.map((place) => {
+    const option = element("option");
+    option.value = place;
+    return option;
+  }));
   entriesNode.replaceChildren();
   if (!entries.length) {
     entriesNode.append(element("p", "empty", readable

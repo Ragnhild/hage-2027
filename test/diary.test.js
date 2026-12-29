@@ -26,9 +26,18 @@ test("invalid imports and conflicting IDs are rejected", () => {
   assert.throws(() => importDiary(exportDiary([{ ...note, text: "Endret" }]), [note]), /samme ID/);
   assert.throws(() => importDiary("{", [note]));
   assert.throws(() => validateEntries([note, note]));
-  for (const change of [{ date: "2027-02-30" }, { place: "Ukjent" }, { kind: "Prognose" }, { text: " " }, { text: "a".repeat(4001) }]) {
+  for (const change of [{ date: "2027-02-30" }, { place: "" }, { place: " " }, { place: null },
+    { place: "x".repeat(121) }, { place: "Et\nsted" }, { kind: "Prognose" }, { text: " " }, { text: "a".repeat(4001) }]) {
     assert.throws(() => validateEntries([{ ...note, ...change }]));
   }
+});
+
+test("custom gardens survive diary storage, export and import alongside existing places", () => {
+  const storage = memory();
+  const custom = { ...note, id: "third-garden", place: "  Hage C · Drivhus  " };
+  const saved = saveDiary(storage, [note, custom]);
+  assert.equal(readDiary(storage)[1].place, "Hage C · Drivhus");
+  assert.deepEqual(importDiary(exportDiary(saved), [note]), saved);
 });
 
 test("storage errors propagate and corrupt stored data is not overwritten", () => {

@@ -11,7 +11,8 @@ export function validateEntries(value) {
     if (!entry || typeof entry.id !== "string" || !entry.id || entry.id.length > 100 ||
         ids.has(entry.id) || typeof entry.date !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
-        !places.includes(entry.place) || !kinds.includes(entry.kind) ||
+        typeof entry.place !== "string" || !entry.place.trim() || entry.place.length > 120 ||
+        /[\u0000-\u001f\u007f]/.test(entry.place) || !kinds.includes(entry.kind) ||
         typeof entry.text !== "string" || !entry.text.trim() || entry.text.length > 4000) {
       throw new Error("Filen inneholder et ugyldig notat. Ingen notater er endret.");
     }
@@ -20,7 +21,7 @@ export function validateEntries(value) {
       throw new Error("Et notat har en ugyldig dato. Ingen notater er endret.");
     }
     ids.add(entry.id);
-    return { id: entry.id, date: entry.date, place: entry.place, kind: entry.kind, text: entry.text.trim() };
+    return { id: entry.id, date: entry.date, place: entry.place.trim(), kind: entry.kind, text: entry.text.trim() };
   });
 }
 
