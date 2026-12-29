@@ -14,7 +14,7 @@ const isAzure = location.hostname === "agreeable-forest-041f30210.8.azurestatica
 let photos = [];
 const records = { task: [], inventory: [], prompt: [] };
 const drafts = { task: null, inventory: null, prompt: null };
-const phases = ["Kartlegg", "Prioriter og velg", "Så og klargjør", "Plant og følg opp", "Høst og dokumenter", "Bokarbeid"];
+const phases = ["Frø og utstyr", "Hva vil vi dyrke?", "Såing og forberedelser", "Utplanting og stell", "Høsting og bilder", "Hageboka"];
 const timeline = createTimeline((task) => editRecord("task", task));
 let busy = false;
 
@@ -109,7 +109,7 @@ function renderPhotos() {
       image.addEventListener("error", () => { image.replaceWith(node("p", "Forhåndsvisningen er utløpt. Oppdater galleriet.", "empty")); }, { once: true });
       card.append(image);
     } else card.append(node("p", "Original bevart · ingen nettleserforhåndsvisning", "empty"));
-    card.append(node("p", photo.mediaKind === "illustration" ? "AI-illustrasjon · ikke en dokumentarisk observasjon" : "Dokumentarisk foto", "pill"),
+    card.append(node("p", photo.mediaKind === "illustration" ? "AI-illustrasjon" : "Foto", "pill"),
       node("h3", photo.filename), node("p", [photo.date, photo.place, photo.photographer].filter(Boolean).join(" · "), "muted"),
       node("p", photo.caption, "entry-text"));
     if (photo.parentId) {
@@ -147,7 +147,7 @@ function renderPhotos() {
   }
   const output = $("#prompt-form").elements.outputId;
   const previous = output.value;
-  output.replaceChildren(node("option", "Ingen utdata ennå"));
+  output.replaceChildren(node("option", "Ingen illustrasjon ennå"));
   output.options[0].value = "";
   for (const photo of photos.filter((photo) => photo.mediaKind === "illustration")) {
     const option = node("option", photo.filename);
@@ -304,7 +304,7 @@ function downloadJson(value, filename) {
 }
 async function start() {
   if (!isAzure) {
-    $("#archive-access").textContent = "Det private familierommet krever Azure. GitHub Pages har ingen backend; den lokale dagboken fungerer fortsatt her.";
+    $("#archive-access").textContent = "Familierommet ligger på en annen adresse. Bruk lenken nedenfor. Dagboka her lagres i nettleseren.";
     return;
   }
   const response = await fetch("/.auth/me", { cache: "no-store" });
@@ -312,12 +312,12 @@ async function start() {
   $("#archive-logout").hidden = !clientPrincipal;
   if (!clientPrincipal?.userRoles?.includes("family")) {
     $("#archive-access").textContent = clientPrincipal
-      ? "Du er innlogget, men trenger en akseptert familieinvitasjon. Logg ut og inn etter at invitasjonen er akseptert."
-      : "Privat for invitert familie. Logg inn med kontoen som fikk invitasjonen.";
+      ? "Du er logget inn, men har ikke tilgang ennå. Åpne invitasjonslenken med riktig konto, og logg ut og inn igjen."
+      : "Åpne invitasjonslenken først. Logg deretter inn med kontoen du ble invitert med.";
     $("#archive-login").hidden = false;
     return;
   }
-  $("#archive-access").textContent = `Innlogget som ${clientPrincipal.userDetails}. Plan, beholdning og bilder deles med alle i familierollen.`;
+  $("#archive-access").textContent = `Innlogget som ${clientPrincipal.userDetails}. Oppgaver og bilder deles med alle i familierommet.`;
   $("#family-workspace").hidden = false;
   await refresh();
 }
@@ -379,7 +379,7 @@ $("#export-archive").addEventListener("click", async () => {
     const safePhotos = photos.map(({ previewUrl, ...photo }) => photo);
     downloadJson({ version: 1, exportedAt: new Date().toISOString(), photos: safePhotos, tasks: records.task,
       inventory: records.inventory, prompts: records.prompt }, `hage-2027-familierom-${new Date().toISOString().slice(0, 10)}.json`);
-    notify("Manifestet er eksportert uten midlertidige adgangslenker. Last ned originalfilene separat for sikkerhetskopi.");
+    notify("Oversikten er klar for nedlasting. Den inneholder ikke bildefilene; last ned originalene separat for sikkerhetskopi.");
   } catch (error) { notify(error.message); }
 });
 for (const kind of ["task", "inventory", "prompt"]) {

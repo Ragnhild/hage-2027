@@ -2,8 +2,8 @@
 
 **Det veks og gror, på 67 grader nord.**
 
-Rolig norsk sesongoversikt, lokal hagedagbok og et privat, skybasert
-familierom med fleksibel plan, beholdning, originalbilder og promptbibliotek.
+Planer, hagedagbok og et privat familierom med oppgaver, frø og utstyr,
+originalbilder og ideer til illustrasjoner.
 
 - Azure: https://agreeable-forest-041f30210.8.azurestaticapps.net/
 - Offentlig Pages-speil: https://ragnhild.github.io/hage-2027/
@@ -20,6 +20,14 @@ inviterte GitHub- eller Microsoft-kontoen. Vanlig innlogging gir ikke adgang.
 Alle inviterte bidrar til **samme** plan, beholdning og bildearkiv.
 Ingen personlige gallerier eller særskilte rettigheter er laget.
 Pages har ingen backend og viser derfor bare lenken til Azure.
+
+Invitasjoner opprettet i Azure blir **ikke sendt på e-post automatisk**.
+Administrator må dele hver personlige lenke med riktig mottaker, for
+eksempel på e-post eller melding. Mottakeren åpner lenken og logger inn
+med kontoen invitasjonen gjelder. For Microsoft må adressen være knyttet
+til en Microsoft-konto. Lenken gjelder i høyst sju dager; ved utløp må
+en ny opprettes. Vanlig innlogging erstatter ikke dette første steget.
+Se [Microsofts fremgangsmåte](https://learn.microsoft.com/en-us/azure/static-web-apps/authentication-custom#manage-roles).
 
 ### Flere hager og drivhus
 
@@ -68,8 +76,9 @@ ikke falskt presise datoer. Prognosen er et anslag, ikke en værmelding
 eller automatisk registrering. Den endrer ikke lagrede planer/fakta.
 Prognoser utenfor 2027 vises med dato under diagrammet.
 
-Seks foreslåtte faser: Kartlegg → Prioriter og velg → Så og klargjør →
-Plant og følg opp → Høst og dokumenter → Bokarbeid. Grove måneder er
+Seks foreslåtte faser: Frø og utstyr → Hva vil vi dyrke? →
+Såing og forberedelser → Utplanting og stell → Høsting og bilder →
+Hageboka. Grove måneder er
 referanser, ikke faste sådatoer. Oppgaver har fase, sted, valgfri dato,
 fleksibel periode, notater, bilder og eksplisitt ferdigstatus.
 
@@ -210,7 +219,7 @@ passord skal ikke samles inn eller automatiseres.
 
 ## Sikkerhetskopi og eksport
 
-«Eksporter samlet manifest» bevarer fotoopplysninger, koblinger,
+«Last ned oversikten» bevarer fotoopplysninger, koblinger,
 plan/beholdning og eksakte prompter **uten** midlertidige adgangslenker.
 Last ned originaler til en annen fysisk disk eller privat backupsted.
 Manifestet er ikke en kopi av originalfilene og har foreløpig ingen

@@ -2,26 +2,26 @@ const DAY = 86400000;
 export const YEAR = 2027;
 export const monthNames = ["Januar", "Februar", "Mars", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Desember"];
 export const milestones = [
-  { name: "Kartlegg", start: "2027-01-01", end: "2027-01-31" },
-  { name: "Prioriter og velg", start: "2027-02-01", end: "2027-03-31" },
-  { name: "Så og klargjør", start: "2027-02-01", end: "2027-05-31" },
-  { name: "Plant og følg opp", start: "2027-05-01", end: "2027-06-30" },
-  { name: "Høst og dokumenter", start: "2027-07-01", end: "2027-10-31" },
-  { name: "Bokarbeid", start: "2027-11-01", end: "2027-12-31" },
+  { name: "Frø og utstyr", start: "2027-01-01", end: "2027-01-31" },
+  { name: "Hva vil vi dyrke?", start: "2027-02-01", end: "2027-03-31" },
+  { name: "Såing og forberedelser", start: "2027-02-01", end: "2027-05-31" },
+  { name: "Utplanting og stell", start: "2027-05-01", end: "2027-06-30" },
+  { name: "Høsting og bilder", start: "2027-07-01", end: "2027-10-31" },
+  { name: "Hageboka", start: "2027-11-01", end: "2027-12-31" },
 ];
 export const expectations = [
-  "Kartlegg vekstlys, frø og utstyr. Mål bed og areal, avklar vannkilder og prioriter vekster før innkjøp.",
-  "Velg sorter og vurder langsomme vekster dersom lys og temperatur passer. Chili, paprika, purre og blomster er muligheter, ikke vedtatte såplaner.",
-  "Vurder forkultivering etter sort, lys og forventet utplanting. Følg eventuell spiring og ompotting; tomat er fortsatt et valg, ikke et vedtak.",
-  "Vurder lysgroing av poteter og eventuelle kålvekster. Avklar jord og vanning. Revider planen etter faktisk vår og tilgjengelig utstyr.",
-  "Klargjør bed og åker. Vurder herding og utplanting etter frostfare og jordtemperatur. Squash forkultiveres relativt kort før utplanting.",
-  "Så gulrot direkte og sett poteter når jorda er laglig og varm nok. Følg utplanting, vanning og plass i hvert drivhus etter lokale forhold.",
-  "Følg vekst, vanningsbehov, luking, hypping og skadedyr. Dokumenter blomster og eventuell innhøsting uten å anta at avlinger allerede er modne.",
-  "Fortsett oppfølging og innhøsting etter faktisk modning. Ta bilder, noter avling og samle erfaringer fra hage, natur og kjøkken.",
-  "Vurder innhøsting, sanking og lagring etter modenhet og lokalt vær. Ta vare på oppskrifter, bilder og faktiske målinger.",
-  "Avslutt innhøsting og klargjør for vinter der det er relevant. Oppsummer hva som fungerte, hva som ikke gjorde det og hva dere vil endre.",
-  "Samle årets avlingsoversikt, lærdom og bokkapitler. Velg fotografier og gjør illustrasjonsarbeid i en passende bolk.",
-  "Rediger årets fortelling og vurder neste sesong. Bevar originalbilder, rådata og prompts; det er ingen fast utgivelsesdato.",
+  "Gå gjennom frø og utstyr, ta bilde av vekstlysene og mål bedene. Finn ut hvor vi får vann fra, og hva vi vil dyrke.",
+  "Hvis vi velger chili, paprika, purre eller langsomme blomster, må vi sjekke såtid, lys og temperatur. Det er ikke bestemt at vi skal dyrke dem.",
+  "Tomat kan være aktuelt å så inne hvis vi velger det. Såtidene må passe lyset og når plantene kan flyttes ut. Potte om ved behov.",
+  "Se om det er tid for lysgroing av potetene, og vurder kålvekster hvis vi vil dyrke dem. Juster såplanen etter våren her.",
+  "Gjør bed og åker klare når jorda passer. Begynn herding etter forholdene. Squash sås inne kort tid før utplanting; følg sortens anbefaling.",
+  "Så gulrot direkte og sett poteter når jorda er laglig og varm nok. Plant ut etter lokal frostfare, og sjekk vann og plass i drivhuset.",
+  "Følg med på vann, ugress og skadedyr. Hypp potetene ved behov. Ta bilder og noter innhøsting hvis noe er modent.",
+  "Fortsett med stell og innhøsting etter modning. Ta bilder, noter avlingene og skriv ned oppskrifter vi vil ta vare på.",
+  "Se hva som er klart til å høstes eller sankes, og hvordan det skal lagres. Ta vare på bilder, oppskrifter og målinger.",
+  "Avslutt innhøstingen når det er tid for det, og gjør hagen klar for vinteren. Noter hva som gikk bra og hva vi vil endre.",
+  "Se gjennom årets avlinger og notater. Velg bilder til hageboka, skriv på kapitlene og arbeid med illustrasjoner når det passer.",
+  "Les gjennom bokutkastet og noter ideer til neste sesong. Ta vare på originalbilder og notater. Vi har ingen fast utgivelsesdato.",
 ];
 
 export function todayISO(date = new Date()) {

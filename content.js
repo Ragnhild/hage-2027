@@ -1,14 +1,14 @@
 export const crops = [
-  { name: "Squash", place: "Hjemme · Drivhus", detail: "To planter er bestemt. Resten av drivhusplanen avklares etter at bedene er målt.", status: "Vedtatt" },
-  { name: "Mandelpotet", place: "Hytta · Åker", detail: "2,5 kg sertifisert settepotet er bestemt. Innkjøp og setting er ikke registrert.", status: "Vedtatt" },
-  { name: "Gulrot", place: "Hytta · Åker", detail: "Gulrøtter skal dyrkes. Sort, mengde og såtid er ikke valgt.", status: "Vedtatt" },
+  { name: "Squash", place: "Hjemme · Drivhus", detail: "Vi har valgt to squashplanter. Før vi bestemmer resten, må vi måle plassen i bedene.", status: "Bestemt" },
+  { name: "Mandelpotet", place: "Hytta · Åker", detail: "Vi vil sette 2,5 kg sertifiserte settepoteter av Mandel.", status: "Bestemt" },
+  { name: "Gulrot", place: "Hytta · Åker", detail: "Vi vil dyrke gulrøtter på hytta. Sort, mengde og såtid gjenstår.", status: "Bestemt" },
 ];
 
 export const season = [
-  { period: "Januar", title: "Bli kjent med det vi har", text: "Kartlegg frø, vekstlys og utstyr. Mål bedene, ta vinterbilder og prioriter vekster før innkjøp." },
-  { period: "Februar–mars", title: "Lys, frø og små spirer", text: "Vurder forkultivering etter valgte sorter, tilgjengelig lys og forventet utplanting. Ingen sådato er fastsatt." },
-  { period: "April", title: "Gjør klart for våren", text: "Vurder lysgroing av poteter og forkultivering av kålvekster hvis de velges. Avklar jord og vanning." },
-  { period: "Mai–juni", title: "Ut i hagen", text: "Klargjør jord, herd planter og plant ut etter lokale forhold. Gulrot sås direkte. Squash forkultiveres kort før utplanting." },
-  { period: "Juli–oktober", title: "Følg veksten, høst og nyt", text: "Følg behovet for vann, luking og hypping. Dokumenter innhøsting, blomster, sanking og mat fra hagen." },
-  { period: "Etter sesongen", title: "Samle årets fortelling", text: "Oppsummer avlinger, lagring og erfaringer. La dagbok, bilder og oppskrifter bli utgangspunktet for hageboken." },
+  { period: "Januar", title: "Frø, utstyr og plass", text: "Gå gjennom frøposene og utstyret før vi handler. Ta vinterbilder, mål bedene og finn ut hvordan vi skal vanne." },
+  { period: "Februar–mars", title: "Hva skal sås inne?", text: "Velg sorter og sjekk lys og temperatur før såing. Såtidene må passe når plantene kan flyttes ut." },
+  { period: "April", title: "Poteter, jord og vanning", text: "Se om det er tid for lysgroing av potetene. Kålvekster kan sås inne hvis vi velger dem. Gå gjennom planen for jord og vanning." },
+  { period: "Mai–juni", title: "Såing og utplanting", text: "Gjør jorda klar når den er laglig. Herd plantene før utplanting, og følg med på frostfaren. Gulrot sås direkte; squash sås inne kort tid før den skal ut." },
+  { period: "Juli–oktober", title: "Stell og innhøsting", text: "Vann, luk og hypp etter behov. Ta bilder og noter det vi høster, lager og sanker." },
+  { period: "Etter sesongen", title: "Bilder og bokarbeid", text: "Se gjennom avlingene og notatene. Velg bilder og oppskrifter til hageboka, og skriv ned hva vi vil endre neste år." },
 ];

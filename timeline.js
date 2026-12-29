@@ -68,7 +68,7 @@ export function createTimeline(editTask) {
     $("#timeline-previous").disabled = isYear || (weekStart ? view.start === `${YEAR}-01-01` : month === 0);
     $("#timeline-next").disabled = isYear || (weekStart ? view.end === `${YEAR}-12-31` : month === 11);
     $("#timeline-description").textContent = isYear
-      ? "Klikk på en måned for å zoome inn. Milepælene er foreløpige sesongvinduer, ikke fastsatte dyrkingsdatoer."
+      ? "Klikk på en måned. Tidene er foreløpige og må tilpasses været."
       : weekStart ? "Ukevisning. Klikk på en oppgave for å endre tidsrom eller registrere fremdrift."
         : "Klikk på en uke nedenfor for mer detalj. Pilene bytter måned.";
     $("#timeline-weeks").replaceChildren();
@@ -140,12 +140,12 @@ export function createTimeline(editTask) {
       $("#timeline-unscheduled").append(button);
     }
     $("#timeline-access").textContent = signedIn
-      ? `${forecasts.length} delte oppgaver i utvalget. Prognosen beregnes fra registrert fremdrift, ikke fra værprognoser.`
-      : "Logg inn i familierommet for å se egne oppgaver. Sesongoversikten kan brukes uten innlogging.";
-    $("#timeline-expectations").replaceChildren(node("h4", isYear ? "Et helt år, med rom for endringer"
-      : `Hva kan vi forvente i ${monthNames[month].toLowerCase()}?`), node("p", isYear
-      ? "Kartlegg før dere kjøper, tilpass såing og utplanting til lokale forhold, og dokumenter sesongen mens den skjer. Zoom inn på en måned for konkrete forventninger."
-      : expectations[month]), node("p", "Dette er forslag og forventninger — ikke registrerte observasjoner, målinger eller avlinger.", "muted"));
+      ? `${forecasts.length} delte oppgaver i utvalget. Anslagene bygger på det dere har ført inn, ikke på værmeldingen.`
+      : "Logg inn i familierommet for å se familiens oppgaver.";
+    $("#timeline-expectations").replaceChildren(node("h4", isYear ? "Hva skal vi gjøre i år?"
+      : `${monthNames[month]} i hagen`), node("p", isYear
+      ? "Begynn med frø, utstyr og plass. Så og plant når forholdene passer, og ta bilder og notater underveis. Klikk på en måned for forslag."
+      : expectations[month]), node("p", "Forslag til planen, ikke en logg over det som er gjort.", "muted"));
   }
   $("#timeline-year").addEventListener("click", () => { month = null; weekStart = ""; render(); });
   $("#timeline-zoom-out").addEventListener("click", () => {

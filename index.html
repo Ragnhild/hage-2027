@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Det veks og gror, på 67 grader nord. Hage 2027: en rolig sesongplan og en lokal hagedagbok.">
+  <meta name="description" content="Det veks og gror, på 67 grader nord. Planer, bilder og notater fra familiens hager i 2027.">
   <meta name="theme-color" content="#254b3b">
   <title>Hage 2027 — Det veks og gror, på 67 grader nord</title>
   <link rel="icon" href="./leaf.svg" type="image/svg+xml">
@@ -22,9 +22,9 @@
       <div>
         <p class="eyebrow">Mellom fjell og fjord · Salten</p>
         <h1 id="hero-title">Det veks og gror,<br><em>på 67 grader nord</em></h1>
-        <p class="intro">Fra de første frøene til det siste glasset med syltetøy. Et sted for små planer, ekte erfaringer og gleden ved å se noe gro.</p>
-        <a class="button" href="#dagbok">Skriv et lite notat <span aria-hidden="true">↗</span></a>
-        <p class="hero-caption">Flere hager. Én felles sesong. Litt om gangen.</p>
+        <p class="intro">Her samler vi planer, bilder og notater fra hagene våre i 2027.</p>
+        <a class="button" href="#dagbok">Skriv i dagboka <span aria-hidden="true">↗</span></a>
+        <p class="hero-caption">Hjemme, på hytta og i familiens andre hager.</p>
       </div>
       <div class="garden-art" aria-hidden="true">
         <svg viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
@@ -44,18 +44,18 @@
             <path d="M220 220Q167 202 181 155Q233 167 220 220Z"/>
           </g>
           <g fill="#e1b15b"><circle cx="112" cy="351" r="9"/><circle cx="338" cy="356" r="7"/><circle cx="359" cy="367" r="5"/></g>
-          <text x="220" y="440" text-anchor="middle" fill="#254b3b" font-family="Georgia, serif" font-size="19" font-style="italic">Rom for å vokse</text>
+          <text x="220" y="440" text-anchor="middle" fill="#254b3b" font-family="Georgia, serif" font-size="19" font-style="italic">Hageåret 2027</text>
         </svg>
       </div>
     </section>
     <aside class="microstep" aria-labelledby="micro-title">
       <span class="pill">2 minutter</span>
-      <div><h2 id="micro-title">Et lite første steg</h2><p>Ta et bilde av vekstlysene og behold originalen i familiens private bildearkiv. Ingen rydding, ingen stor oppgave.</p></div>
-      <a href="#dagbok">Noter når det er gjort <span aria-hidden="true">→</span></a>
+      <div><h2 id="micro-title">Begynn med vekstlysene</h2><p>Ta et bilde av vekstlysene og last det opp i familierommet.</p></div>
+      <a href="#familierom">Åpne familierommet <span aria-hidden="true">→</span></a>
     </aside>
     <section id="tidslinje" class="section" aria-labelledby="timeline-title">
-      <div class="section-heading"><div><p class="eyebrow">Hele året · zoom inn på det som kommer</p><h2 id="timeline-title">En levende årstidslinje</h2></div><span class="pill">2027</span></div>
-      <p class="section-intro">Se milepælene for hele året, eller zoom inn på en måned og en uke. Familiens tidfestede oppgaver følger registrert fremdrift og forutsetninger. Opprinnelig plan og faktiske datoer beholdes.</p>
+      <div class="section-heading"><div><p class="eyebrow">Måned for måned</p><h2 id="timeline-title">Hageåret 2027</h2></div><span class="pill">2027</span></div>
+      <p class="section-intro">Klikk på en måned for å se planen. Logg inn for å legge til oppgaver og føre inn det som er gjort.</p>
       <div class="timeline-toolbar" role="group" aria-label="Tidslinjevisning">
         <button id="timeline-year" class="secondary" type="button">Hele 2027</button>
         <button id="timeline-zoom-out" class="secondary" type="button">Zoom ut</button>
@@ -67,54 +67,55 @@
       <h3 id="timeline-heading" class="workspace-title" aria-live="polite">Hele 2027</h3>
       <p id="timeline-description" class="muted"></p>
       <div id="timeline-weeks" class="diary-tools" role="group" aria-label="Zoom inn på uke"></div>
-      <div class="timeline-legend"><span class="legend-baseline">Opprinnelig plan / foreløpig sesongvindu</span><span class="legend-forecast">Oppdatert forventning</span><span class="legend-actual">Registrerte faktiske datoer</span></div>
+      <div class="timeline-legend"><span class="legend-baseline">Første plan / sesong</span><span class="legend-forecast">Nåværende anslag</span><span class="legend-actual">Registrerte datoer</span></div>
       <div class="timeline-scroll" tabindex="0" role="region" aria-label="Tidslinjediagram, kan rulles vannrett"><div id="timeline-chart"></div></div>
       <p id="timeline-access" class="muted"></p>
       <div id="timeline-unscheduled" class="diary-tools" aria-label="Oppgaver utenfor visningen eller uten tidsrom"></div>
       <aside id="timeline-expectations" class="notice"></aside>
-      <p class="muted">Forventningen flyttes langs avhengighetene når fremdrift registreres. Fastlåste datoer flyttes ikke. Væravhengige oppgaver fremskyndes ikke før forholdene er bekreftet; ingen værdata eller oppgaver registreres automatisk.</p>
-      <a href="#familierom" class="secondary">Logg inn / registrer oppgaver og fremdrift</a>
+      <details><summary>Hvordan flyttes oppgavene?</summary><p class="muted">Når en oppgave blir tidligere eller senere ferdig, får oppgavene som venter på den nye anslag. Første plan og datoene dere har ført inn beholdes. Fastlåste datoer står fast. Oppgaver som avhenger av været flyttes ikke frem før dere har bekreftet forholdene. Siden henter ikke værdata eller merker oppgaver ferdige for dere.</p></details>
+      <a href="#familierom" class="secondary">Logg inn og legg til oppgaver</a>
     </section>
     <section id="plan" class="section">
-      <div class="section-heading"><div><p class="eyebrow">Et rolig overblikk</p><h2>Sesongen, litt om gangen</h2></div><span class="muted">Foreløpig plan · 2027</span></div>
-      <p class="section-intro">Dette er retning, ikke frister. Såing og utplanting tilpasses sorter, lys, jordtemperatur og faktisk frostfare i nord.</p>
+      <div class="section-heading"><div><p class="eyebrow">Fra vinter til høst</p><h2>Plan for sesongen</h2></div><span class="muted">Foreløpig · 2027</span></div>
+      <p class="section-intro">Såtidene må passe sortene, lyset og været her i nord. Månedene under er forslag, ikke frister.</p>
       <div id="season-list" class="season-grid"></div>
     </section>
     <section id="vekster" class="section">
-      <div class="section-heading"><div><p class="eyebrow">Det vi har bestemt</p><h2>En liten start på dyrkingsplanen</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Så langt har vi valgt</p><h2>Dette vil vi dyrke</h2></div></div>
       <div id="crop-list" class="crop-grid"></div>
-      <p class="muted">Tomat, agurk, andre potetsorter, blomster og forsøk er fortsatt idéer — ikke vedtatte planer.</p>
+      <p class="muted">Vi har ikke bestemt oss for tomat, agurk, andre potetsorter eller blomster ennå.</p>
     </section>
     <section id="familierom" class="section" aria-labelledby="family-title">
-      <div class="section-heading"><div><p class="eyebrow">Én felles samling</p><h2 id="family-title">Det private familierommet</h2></div><span class="pill">Bare på Azure · invitert familie</span></div>
-      <p class="section-intro">En fleksibel rekkefølge for det som kommer først og senere, en oversikt over det dere faktisk har, og originale bilder til hageboka. Ikke en kalender med faste sådatoer.</p>
+      <div class="section-heading"><div><p class="eyebrow">For familien</p><h2 id="family-title">Familierommet</h2></div><span class="pill">Krever invitasjon</span></div>
+      <p class="section-intro">Her deler vi oppgaver, bilder og oversikten over frø og utstyr. Det som legges inn, er synlig for alle som har fått tilgang.</p>
       <p id="archive-access" class="notice">Kontrollerer tilgang til familierommet …</p>
-      <p><a class="secondary" href="https://agreeable-forest-041f30210.8.azurestaticapps.net/#familierom">Åpne familierommet på Azure</a></p>
+      <p><a class="secondary" href="https://agreeable-forest-041f30210.8.azurestaticapps.net/#familierom">Åpne familierommet</a></p>
       <div id="archive-login" class="diary-tools" hidden>
+        <p class="muted">Første gang: åpne invitasjonslenken og bruk kontoen du ble invitert med. Deretter kan du logge inn her. Invitasjonene sendes ikke automatisk på e-post.</p>
         <a class="button" href="https://agreeable-forest-041f30210.8.azurestaticapps.net/.auth/login/github?post_login_redirect_uri=/">Logg inn med GitHub</a>
         <a class="secondary" href="https://agreeable-forest-041f30210.8.azurestaticapps.net/.auth/login/aad?post_login_redirect_uri=/">Logg inn med Microsoft</a>
       </div>
       <a id="archive-logout" class="secondary" href="/.auth/logout?post_logout_redirect_uri=/" hidden>Logg ut</a>
       <p id="archive-status" role="status" aria-live="polite"></p>
       <div id="family-workspace" hidden>
-        <div class="diary-tools"><button id="refresh-archive" class="secondary" type="button">Oppdater familierommet</button><button id="export-archive" class="secondary" type="button">Eksporter samlet manifest</button></div>
-        <p class="muted">Stedene er ikke begrenset til hjemme og hytta. Skriv egne navn på hager, drivhus eller bed. Lagrede steder blir forslag i stedsfeltene for alle i familierommet.</p>
+        <div class="diary-tools"><button id="refresh-archive" class="secondary" type="button">Oppdater familierommet</button><button id="export-archive" class="secondary" type="button">Last ned oversikten</button></div>
+        <p class="muted">Gi hver hage, hvert drivhus eller bed et navn. Bruk samme navn på oppgaver og bilder som hører sammen.</p>
         <datalist id="archive-places"><option value="Hjemme"></option><option value="Hytta"></option><option value="Annet"></option></datalist>
         <nav class="workspace-nav" aria-label="Familierom"><a href="#tidslinje">Årstidslinje</a><a href="#oppgaver">Oppgaver og fremdrift</a><a href="#beholdning">Det vi har</a><a href="#bilder">Bildearkiv</a><a href="#illustrasjoner">Promptbibliotek</a></nav>
         <section id="oppgaver" class="section">
-          <h3 class="workspace-title">Delte oppgaver og fremdrift</h3>
+          <h3 class="workspace-title">Oppgaver</h3>
           <details><summary>Om de seks sesongfasene</summary>
-          <p class="muted">Fasene under er forslag, ikke bekreftet arbeid eller frister. Månedene er grove referanser: lys, temperatur, sort og lokale forhold bestemmer når det er riktig å så og plante. Ingen automatiske påminnelser.</p>
+          <p class="muted">Dette er en grov inndeling av året. Såing og planting må tilpasses lys, temperatur og lokale forhold.</p>
           <ol class="phase-grid">
-            <li><h4>1 · Kartlegg</h4><p>Januar, som referanse. Vekstlys, frø og utstyr. Mål bed og hytteareal; avklar vannkilden.</p></li>
-            <li><h4>2 · Prioriter og velg</h4><p>Februar–mars. Antall og sorter, noen få forsøk, eventuelle frø- og settepotetkjøp.</p></li>
-            <li><h4>3 · Så og klargjør</h4><p>April, kun som referanse. Først når lys, temperatur, sort og lokale planteforhold er avklart.</p></li>
-            <li><h4>4 · Plant og følg opp</h4><p>Mai–juni, avhengig av forholdene. Plassering, vanning og faktiske observasjoner.</p></li>
-            <li><h4>5 · Høst og dokumenter</h4><p>Juli–oktober. Ta vare på bilder, erfaringer, råvarer og oppskrifter underveis.</p></li>
-            <li><h4>6 · Bokarbeid</h4><p>Etter sesongen. Velg originalbilder, bevar redigerte versjoner og vurder illustrasjoner.</p></li>
+            <li><h4>1 · Frø og utstyr</h4><p>Gå gjennom det vi har. Mål bedene og finn ut hvordan vi skal vanne.</p></li>
+            <li><h4>2 · Hva vil vi dyrke?</h4><p>Velg sorter, antall og eventuelle forsøk. Sjekk hva vi trenger å kjøpe.</p></li>
+            <li><h4>3 · Såing og forberedelser</h4><p>Så inne når lys og temperatur passer. Gjør bed og åker klare.</p></li>
+            <li><h4>4 · Utplanting og stell</h4><p>Herd og plant ut når været tillater det. Følg med på vann og vekst.</p></li>
+            <li><h4>5 · Høsting og bilder</h4><p>Høst etter modning. Ta bilder og noter avlinger og oppskrifter.</p></li>
+            <li><h4>6 · Hageboka</h4><p>Samle notatene, velg bilder og arbeid med teksten og illustrasjonene.</p></li>
           </ol>
           </details>
-          <p class="notice">Avklar vekstlys før såplan; mål bed før plantetetthet; avklar vannkilde og areal før vanningskjøp. Knytt oppgaver til forutsetninger for å vise hva som venter. Ingenting avkrysses automatisk.</p>
+          <p class="notice">Trenger en oppgave noe annet gjort først? Velg det under «Venter på». Dere krysser selv av når arbeidet er gjort.</p>
           <details><summary>Små forslag — velg selv hva dere vil lagre</summary><div class="suggestions">
             <button type="button" class="secondary" data-task-suggestion="Fotografer og noter vekstlysene (2 minutter)">Vekstlys</button>
             <button type="button" class="secondary" data-task-suggestion="Fotografer frøposene vi allerede har">Frøposer</button>
@@ -126,8 +127,8 @@
             <form id="task-form">
               <p id="task-editing" class="eyebrow">Ny oppføring</p>
               <label>Oppgave<input name="name" maxlength="160" required></label>
-              <div class="form-row"><label>Sted / hage<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label><label>Fase<select name="phase"><option value="1">1 · Kartlegg</option><option value="2">2 · Prioriter og velg</option><option value="3">3 · Så og klargjør</option><option value="4">4 · Plant og følg opp</option><option value="5">5 · Høst og dokumenter</option><option value="6">6 · Bokarbeid</option></select></label></div>
-              <div class="form-row"><label>Fleksibel periode<select name="period"><option value="">Ikke valgt</option><option>Denne uka</option><option>Januar</option><option>Senere</option></select></label><label>Valgfri planlagt dato<input name="dueDate" type="date"></label></div>
+              <div class="form-row"><label>Sted / hage<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label><label>Fase<select name="phase"><option value="1">1 · Frø og utstyr</option><option value="2">2 · Hva vil vi dyrke?</option><option value="3">3 · Såing og forberedelser</option><option value="4">4 · Utplanting og stell</option><option value="5">5 · Høsting og bilder</option><option value="6">6 · Hageboka</option></select></label></div>
+              <div class="form-row"><label>Når<select name="period"><option value="">Ikke valgt</option><option>Denne uka</option><option>Januar</option><option>Senere</option></select></label><label>Dato (valgfri)<input name="dueDate" type="date"></label></div>
               <div class="form-row"><label>Planlagt start<input name="plannedStart" type="date"></label><label>Planlagt slutt<input name="plannedEnd" type="date"></label></div>
               <details class="task-schedule-options"><summary>Varighet, faktiske datoer og lokale forhold</summary>
                 <label>Anslått varighet (dager, valgfri)<input name="durationDays" type="number" min="1" max="366" step="1" placeholder="Beregnes fra tidsrommet, ellers 1 dag"></label>
@@ -137,7 +138,7 @@
                 <label class="check-label">Avhenger av vær eller jordforhold<input name="conditionsRequired" type="checkbox"></label>
                 <label class="check-label">Lokale forhold er kontrollert og klare<input name="conditionsReady" type="checkbox"></label>
               </details>
-              <p class="muted small">Når du merker en oppgave ferdig, registreres dagens dato hvis du ikke har oppgitt en faktisk ferdigdato. Du kan korrigere datoene senere. Den første tidfestede planen beholdes som opprinnelig plan.</p>
+              <p class="muted small">Når du krysser av for ferdig, brukes dagens dato hvis du ikke har skrevet en annen. Datoene kan rettes senere. Første plan beholdes i tidslinjen.</p>
               <label>Venter på (valgfritt, flere kan velges)<select name="dependsOn" multiple size="4"></select></label>
               <label>Notater<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
               <label class="check-label">Ferdig<input name="completed" type="checkbox"></label>
@@ -148,7 +149,7 @@
           </div>
         </section>
         <section id="beholdning" class="section">
-          <h3 class="workspace-title">Det vi har</h3><p class="muted">Frø, planter og utstyr. Ukjent antall kan stå tomt; ingen innkjøp eller mengder er fylt inn på forhånd.</p>
+          <h3 class="workspace-title">Det vi har</h3><p class="muted">Frø, planter og utstyr. La antallet stå tomt hvis du ikke vet det.</p>
           <div class="diary-layout workspace-layout">
             <form id="inventory-form">
               <p id="inventory-editing" class="eyebrow">Ny oppføring</p>
@@ -163,27 +164,28 @@
           </div>
         </section>
         <section id="bilder" class="section">
-          <h3 class="workspace-title">Originalene, samlet og bevart</h3>
-          <p class="muted">Velg 1–50 filer, maks. 250 MiB per fil. JPEG, PNG og WebP får små forhåndsvisninger. HEIC/HEIF og Canon RAW (CR2/CR3), NEF, ARW, DNG, RAF, ORF og RW2 beholdes uendret, men kan mangle nettleserforhåndsvisning. RAW + JPEG er to separate originaler. Last opp JPEG-følgebildet i tillegg når du ønsker en synlig forhåndsvisning.</p>
+          <h3 class="workspace-title">Bilder</h3>
+          <p class="muted">Last opp bilder fra mobilen eller kameraet. Originalfilene beholdes uendret.</p>
+          <details><summary>Filtyper og størrelser</summary><p class="muted">Velg 1–50 filer, maks. 250 MiB per fil. JPEG, PNG og WebP får forhåndsvisninger. HEIC/HEIF og RAW-filer (CR2, CR3, NEF, ARW, DNG, RAF, ORF og RW2) lagres også, men kan mangle forhåndsvisning. Har du både RAW og JPEG, last opp begge hvis du vil beholde begge.</p></details>
           <form id="photo-upload">
             <label>Originalfiler<input name="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.cr2,.cr3,.nef,.arw,.dng,.raf,.orf,.rw2" required></label>
             <div class="form-row"><label>Dato (valgfri)<input name="date" type="date"></label><label>Sted / hage (valgfritt)<input name="place" list="archive-places" maxlength="120"></label></div>
-            <div class="form-row"><label>Fotograf (valgfritt)<input name="photographer" maxlength="120"></label><label>Bildetype<select name="mediaKind"><option value="photo">Dokumentarisk foto</option><option value="illustration">AI-illustrasjon — ikke en observasjon</option></select></label></div>
+            <div class="form-row"><label>Fotograf (valgfritt)<input name="photographer" maxlength="120"></label><label>Bildetype<select name="mediaKind"><option value="photo">Foto</option><option value="illustration">AI-illustrasjon</option></select></label></div>
             <label>Bildetekst<textarea name="caption" rows="3" maxlength="2000"></textarea></label>
             <div class="diary-tools"><label class="check-label">Favoritt<input name="favorite" type="checkbox"></label><label class="check-label">Kandidat til hageboka<input name="bookCandidate" type="checkbox"></label></div>
             <input type="hidden" name="parentId"><input type="hidden" name="attachKind">
             <p id="version-hint" class="muted"></p><p id="attachment-hint" class="muted"></p>
             <button class="button" type="submit">Last opp til felles arkiv</button> <button id="clear-version" class="secondary" type="button">Last opp uavhengige originaler</button>
             <label>Opplastingsframdrift<progress id="upload-progress" value="0" max="100"></progress></label>
-            <p class="muted small">Filene går direkte til privat Azure-lagring i blokker. Originalen blir først synlig etter at serveren har bekreftet og bevart filen. Hold siden åpen; nettverksfeil forsøkes på nytt inntil tre ganger. Etter avbrudd eller utløpt tillatelse: last opp den mislykkede filen på nytt. Ingen filer slettes eller originaler overskrives gjennom nettsiden.</p>
+            <p class="muted small">Hold siden åpen til opplastingen er ferdig. Ved avbrudd kan du laste opp filen på nytt. Bildene lagres privat, og originalene overskrives ikke.</p>
           </form>
           <div class="diary-tools gallery-filters"><label class="check-label">Bare bokkandidater<input id="book-filter" type="checkbox"></label><label class="check-label">Bare favoritter<input id="favorite-filter" type="checkbox"></label></div>
           <div id="gallery" class="photo-grid"></div>
-          <p class="muted">Eksport gir et manifest med metadata, oppgaver, beholdning og prompter. Last ned originalfilene separat til en annen disk for sikkerhetskopi. LRS beskytter ikke mot sletting eller tap av kontoen.</p>
+          <p class="muted">«Last ned oversikten» tar med bildeopplysninger, oppgaver, utstyr og prompter, men ikke selve bildene. Last ned originalfilene separat og behold en kopi et annet sted.</p>
         </section>
         <section id="illustrasjoner" class="section">
-          <h3 class="workspace-title">Promptbibliotek · AI-illustrasjoner</h3>
-          <p class="muted">Bevar eksakt prompt, modell og versjon gjennom sesongen. Dette er et bibliotek, ikke en AI-tjeneste: ingenting genereres eller sendes til en modell. Lag små utkast først, og velg høy oppløsning først til endelige bokbilder. Lag en ny oppføring for hver versjon du vil bevare.</p>
+          <h3 class="workspace-title">Ideer til illustrasjoner</h3>
+          <p class="muted">Samle ideer og prompter til bokillustrasjonene her. Lag en ny oppføring for hver versjon du vil ta vare på. Selve bildene lager du i en annen tjeneste; ingenting genereres her. AI-illustrasjoner merkes og holdes adskilt fra fotografiene.</p>
           <button id="prompt-template" class="secondary" type="button">Fyll inn botanisk startmal (ikke lagret)</button>
           <div class="form-row gallery-filters"><label>Filtrer status<select id="prompt-status-filter"><option value="">Alle statuser</option><option>Idé</option><option>Klar til illustrering</option><option>Illustrert</option><option>Valgt til boken</option></select></label><label>Filtrer bolk / periode<input id="prompt-batch-filter" placeholder="Vinter, Vår, Sommer …"></label></div>
           <div class="diary-layout workspace-layout">
@@ -197,7 +199,7 @@
               <div class="form-row"><label>Illustrasjonsbolk / periode<input name="batch" maxlength="120" placeholder="Vinter, Vår, Sommer, Etter sesongen …"></label><label>Status<select name="promptStatus"><option>Idé</option><option>Klar til illustrering</option><option>Illustrert</option><option>Valgt til boken</option></select></label></div>
               <label>Referansebilder (høyst 12)<select name="photoIds" multiple size="4"></select></label>
               <label>Kildenotater<textarea name="referenceNotes" rows="3" maxlength="2000"></textarea></label>
-              <label>Arkivert AI-utdata (valgfritt)<select name="outputId"><option value="">Ingen utdata ennå</option></select></label>
+              <label>Lagret AI-illustrasjon (valgfritt)<select name="outputId"><option value="">Ingen illustrasjon ennå</option></select></label>
               <label>Vurdering / notater<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
               <button class="button" type="submit">Lagre promptversjon</button> <button id="prompt-cancel" class="secondary" type="button">Ny / avbryt</button>
             </form>
@@ -207,8 +209,8 @@
       </div>
     </section>
     <section id="dagbok" class="section diary-section">
-      <div class="section-heading"><div><p class="eyebrow">Ta vare på det som skjer</p><h2>Hagedagboken</h2></div><span class="pill">Bare i din nettleser</span></div>
-      <p class="section-intro">Et lite notat er nok. Skill det du har sett fra det du har bestemt eller bare vurderer. Ingen målinger eller avlinger er registrert på forhånd.</p>
+      <div class="section-heading"><div><p class="eyebrow">Notater fra hagen</p><h2>Hagedagbok</h2></div><span class="pill">Bare i din nettleser</span></div>
+      <p class="section-intro">Hva har du sådd, sett eller prøvd? Skriv det ned mens du husker det.</p>
       <div class="diary-layout">
         <form id="diary-form">
           <div class="form-row">
@@ -219,7 +221,7 @@
           <label>Type notat<select name="kind"><option>Observasjon</option><option>Beslutning</option><option>Idé</option></select></label>
           <label>Hva vil du huske?<textarea name="text" rows="5" maxlength="4000" required placeholder="Hva skjedde, hva la du merke til, eller hva vil du prøve?"></textarea></label>
           <button class="button" type="submit">Lagre notat</button>
-          <p class="muted small">Notater deles ikke med GitHub, Azure eller andre enheter. Hver nettadresse har sin egen lokale dagbok: bruk eksport og import for å flytte notater. Nettleserdata kan forsvinne, så eksporter jevnlig. Bilder kan lagres separat i det private familierommet på Azure.</p>
+          <p class="muted small">Dagboka lagres bare i denne nettleseren og deles ikke med familien. Eksporter jevnlig for å ha en kopi. Bruk eksport og import hvis du bytter nettleser eller nettadresse. Bilder deles i familierommet.</p>
         </form>
         <div>
           <div class="diary-tools"><button id="export" class="secondary" type="button">Eksporter dagbok</button><label class="secondary import-label">Importer dagbok<input id="import" type="file" accept=".json,application/json"></label></div>
@@ -228,9 +230,9 @@
         </div>
       </div>
     </section>
-    <section class="book-note"><p class="eyebrow">Fra dagbok til hagebok</p><h2>Årets små notater.<br>Neste vinters fortelling.</h2><p>Planen er å samle sesongen i en illustrert bok: hagene og drivhusene våre, det som lykkes, det som ikke gjør det, og maten vi lager underveis.</p></section>
+    <section class="book-note"><p class="eyebrow">Hageboka</p><h2>En bok om hageåret</h2><p>Målet er å samle bilder, notater og oppskrifter i en bok om hagene våre. Både det som gikk bra og det vi vil gjøre annerledes neste gang skal med.</p></section>
     <noscript><p class="notice">Aktiver JavaScript for å se dyrkingsplanen og bruke den lokale dagboken.</p></noscript>
   </main>
-  <footer><span>Hage 2027 · Det veks og gror, på 67 grader nord</span><span>Ingen analyseverktøy. Familiekonto bare for familierommet. Små steg.</span></footer>
+  <footer><span>Hage 2027 · Det veks og gror, på 67 grader nord</span><span>Planer, bilder og notater fra hagene våre.</span></footer>
 </body>
 </html>
