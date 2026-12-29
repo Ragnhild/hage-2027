@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "enabled": true,
+      "name": "expire-incomplete-upload-staging",
+      "type": "Lifecycle",
+      "definition": {
+        "filters": { "blobTypes": ["blockBlob"], "prefixMatch": ["archive/staging/"] },
+        "actions": { "baseBlob": { "delete": { "daysAfterModificationGreaterThan": 1 } } }
+      }
+    }
+  ]
+}

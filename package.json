@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check diary.js && node --check content.js",
+    "check": "node --check app.js && node --check diary.js && node --check content.js && node --check archive.js && node --check photo-upload.js && node --check api/lib/archive.js && node --check api/lib/store.js && node --check api/archive/index.js",
     "build": "node scripts/build.mjs"
   }
 }
