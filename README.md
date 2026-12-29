@@ -39,6 +39,60 @@ Eksisterende steder og registreringer beholdes; ingen migrering er nødvendig.
 Den lokale dagboken støtter også egne steder, men dens forslag er lokale
 og blir ikke sendt til familierommet.
 
+## Værloggen
+
+`#vaer` viser lagrede døgnmålinger fra MET Frost. Valnesfjord (Fauske,
+20 moh.) har temperatur og nedbør, Strøksnes–Hestvika (Sørfold, 27 moh.)
+har nedbør, og Rv80 Nordvika (Fauske, 5 moh.) har temperatur. Dette er
+målestasjoner, ikke sensorer i familiens hager. Manglende verdier vises
+som manglende, aldri null. Nordvika-målinger merkes med METs kvalitet.
+
+Den daglige GitHub-jobben `.github/workflows/weather.yml` kjører kl.
+09:17 UTC (10:17 norsk vintertid, 11:17 sommertid; GitHub kan forsinke
+kjøringen). Den henter de siste sju fullførte MET-døgnene, så senere
+korreksjoner kan komme med. Manuell kjøring kan etterfylle 1–366 dager.
+Enkelte målinger kan komme senere; de hentes igjen ved neste kjøring.
+
+**Valgt begrensning:** GitHub kan deaktivere tidsstyrte jobber i et
+offentlig repo etter 60 dager uten repoaktivitet. Ved varsel eller
+utdatert værlogg må eieren aktivere jobben igjen i Actions. Det lages
+ingen kunstige keepalive-commits. Azure Function Consumption er et
+mulig senere alternativ, men er ikke opprettet.
+
+Målingene ligger i den private Azure-tabellen `weather` i den
+eksisterende lagringskontoen. Hver stasjon/dato/måling har én rad.
+Omkjøring lager ikke duplikater; første råverdi og hentetid beholdes
+når MET korrigerer siste verdi. Rådata, kvalitetskode, enhet,
+referansetid, måleperiode, kilde-URL og stasjonsmetadata kan lastes ned
+som JSON til grafer og illustrasjoner. Ingen AI-tjeneste brukes.
+Historikken slettes ikke når siden viser en kortere periode.
+
+Temperatur velges fra `min/max(air_temperature P1D)` med `PT18H`,
+nedbør fra `sum(precipitation_amount P1D)` med `PT6H`. De er forskjellige
+MET-måledøgn, ikke kalenderdøgn i Oslo. Tidene vises i norsk tid, og
+alternative offsetter telles ikke dobbelt. Modellverdier, feilverdier
+og urimelige verdier arkiveres med flagg, men brukes ikke i summer.
+Korrigerte/interpolerte og usikre målinger merkes også i visningen.
+
+`/api/weather` er et offentlig **leseendepunkt for værdata**. Bare dette
+endepunktet er unntatt fra familiekravet; `/api/archive/*` er fortsatt
+privat. Siden leser vår tabell, ikke Frost direkte. GitHub Pages viser
+lenken til Azure-værloggen.
+
+Jobben bruker secret `FROST_CLIENT_ID` og GitHub OIDC mot den dedikerte
+identiteten `hage-2027-weather-job` i Norway East. Identiteten har
+Storage Table Data Contributor bare på tabellen `weather`, ikke
+bildearkivet. Federation gjelder bare `main` i dette repositoriet.
+`AZURE_WEATHER_CLIENT_ID`, `AZURE_WEATHER_TENANT_ID` og
+`AZURE_WEATHER_SUBSCRIPTION_ID` er GitHub-variabler. Ingen lagringsnøkkel
+kopieres til GitHub. MET-data og vanlige offentlige GitHub-runnere er
+gratis; tabellagring og operasjoner har en liten brukspris. Ingen ny
+App Service, SQL-database eller betalt fast plan er opprettet.
+
+Kilder: [Frost](https://frost.met.no/),
+[måleperioder og kvalitetskoder](https://frost.met.no/dataclarifications.html),
+[GitHub om deaktivering](https://docs.github.com/actions/using-workflows/disabling-and-enabling-a-workflow).
+
 ### Først og senere
 
 **Årstidslinje** er synlig før innlogging på `#tidslinje`. Klikk en måned

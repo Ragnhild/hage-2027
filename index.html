@@ -15,7 +15,7 @@
   <a class="skip-link" href="#main">Hopp til innhold</a>
   <header class="site-header">
     <a class="brand" href="./"><img src="./leaf.svg" width="32" height="32" alt=""> Hage <span>2027</span></a>
-    <nav aria-label="Hovedmeny"><a href="#tidslinje">Årstidslinje</a><a href="#plan">Sesongplan</a><a href="#vekster">Vekster</a><a href="#familierom">Familierom</a><a href="#dagbok">Dagbok</a></nav>
+    <nav aria-label="Hovedmeny"><a href="#tidslinje">Årstidslinje</a><a href="#vaer">Vær</a><a href="#plan">Sesongplan</a><a href="#vekster">Vekster</a><a href="#familierom">Familierom</a><a href="#dagbok">Dagbok</a></nav>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
@@ -74,6 +74,29 @@
       <aside id="timeline-expectations" class="notice"></aside>
       <details><summary>Hvordan flyttes oppgavene?</summary><p class="muted">Når en oppgave blir tidligere eller senere ferdig, får oppgavene som venter på den nye anslag. Første plan og datoene dere har ført inn beholdes. Fastlåste datoer står fast. Oppgaver som avhenger av været flyttes ikke frem før dere har bekreftet forholdene. Siden henter ikke værdata eller merker oppgaver ferdige for dere.</p></details>
       <a href="#familierom" class="secondary">Logg inn og legg til oppgaver</a>
+    </section>
+    <section id="vaer" class="section" aria-labelledby="weather-title">
+      <div class="section-heading"><div><p class="eyebrow">Målinger fra MET</p><h2 id="weather-title">Værloggen</h2></div><span class="pill">Lagres hos oss</span></div>
+      <p class="section-intro">Temperatur og nedbør fra målestasjoner i området. Jobben henter nye målinger hver dag og tar vare på historikken til grafer, illustrasjoner og hageboka.</p>
+      <div class="diary-tools">
+        <label>Målestasjon<select id="weather-station"><option value="SN82110">Valnesfjord · Fauske</option><option value="SN82840">Strøksnes–Hestvika · Sørfold</option><option value="SN82130">Rv80 Nordvika · Fauske</option></select></label>
+        <label>Periode<select id="weather-period"><option value="14">Siste 14 dager</option><option value="30" selected>Siste 30 dager</option><option value="90">Siste 90 dager</option><option value="2027">Hageåret 2027</option></select></label>
+        <button id="weather-refresh" class="secondary" type="button">Oppdater visningen</button>
+        <button id="weather-download" class="secondary" type="button" disabled>Last ned værdata</button>
+      </div>
+      <p id="weather-status" role="status" aria-live="polite">Leser værloggen …</p>
+      <p id="weather-source" class="muted"></p>
+      <h3 id="weather-latest-date" class="workspace-title">Siste måledøgn</h3>
+      <div id="weather-cards" class="weather-cards"></div>
+      <p id="weather-summary"></p>
+      <details><summary>Historikk og måleperioder</summary>
+        <p class="muted">METs måledøgn er ikke alltid midnatt til midnatt. Temperatur og nedbør kan dekke forskjellige perioder; tidene står ved siste måling og i historikken. «–» betyr manglende data, ikke null. Korrigerte og usikre verdier er merket.</p>
+        <div class="weather-table-wrap" tabindex="0" role="region" aria-label="Værhistorikk, kan rulles">
+          <table class="weather-table"><thead><tr><th scope="col">MET-dato</th><th scope="col">Laveste °C</th><th scope="col">Høyeste °C</th><th scope="col">Nedbør mm</th></tr></thead><tbody id="weather-history"></tbody></table>
+        </div>
+      </details>
+      <p class="muted">Målingene er fra <a href="https://frost.met.no/">Meteorologisk institutt, Frost</a>, ikke værvarsler. Vurder frost og jordforhold i selve hagen før planting. Ingen oppgaver flyttes eller merkes ferdige av værloggen.</p>
+      <p><a class="secondary" href="https://agreeable-forest-041f30210.8.azurestaticapps.net/#vaer">Åpne værloggen på Azure</a></p>
     </section>
     <section id="plan" class="section">
       <div class="section-heading"><div><p class="eyebrow">Fra vinter til høst</p><h2>Plan for sesongen</h2></div><span class="muted">Foreløpig · 2027</span></div>

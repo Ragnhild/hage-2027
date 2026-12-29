@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check diary.js && node --check content.js && node --check archive.js && node --check photo-upload.js && node --check timeline.js && node --check timeline-model.js && node --check api/lib/archive.js && node --check api/lib/task-schedule.js && node --check api/lib/store.js && node --check api/archive/index.js",
+    "check": "node --check app.js && node --check diary.js && node --check content.js && node --check archive.js && node --check photo-upload.js && node --check timeline.js && node --check timeline-model.js && node --check weather.js && node --check scripts/weather-update.mjs && node --check api/lib/weather-model.js && node --check api/lib/weather-store.js && node --check api/lib/weather-handler.js && node --check api/weather/index.js && node --check api/lib/archive.js && node --check api/lib/task-schedule.js && node --check api/lib/store.js && node --check api/archive/index.js",
     "build": "node scripts/build.mjs"
   }
 }

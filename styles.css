@@ -81,3 +81,12 @@ footer{display:flex;justify-content:space-between;gap:20px;padding-bottom:30px;f
 #timeline-unscheduled{margin:15px 0}.task-schedule-options{margin:15px 0}.task-schedule-options summary{font-size:13px;margin-bottom:15px;cursor:pointer}
 .workspace-layout>*{min-width:0}
 @media(max-width:760px){.timeline-toolbar{align-items:stretch}.timeline-toolbar label{flex:1 1 140px}.timeline-year-view .timeline-row{grid-template-columns:100px minmax(0,1fr)}.timeline-year-view .timeline-label{padding:8px 5px}.timeline-month-long{display:none}.timeline-month-short{display:inline}}
+.weather-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.weather-card { padding: 1rem; border: 1px solid var(--line, #d4ddce); border-radius: 12px; }
+.weather-value { font-size: 1.5rem; margin: .5rem 0; }
+.weather-card small, .weather-quality { display: block; }
+.weather-table-wrap { overflow: auto; max-height: 420px; margin-top: 1rem; }
+.weather-table { width: 100%; min-width: 340px; border-collapse: collapse; text-align: left; }
+.weather-table th, .weather-table td { padding: .65rem; border-bottom: 1px solid var(--line, #d4ddce); }
+.weather-table thead { position: sticky; top: 0; background: var(--paper, #faf8f0); }
+.weather-quality { font-size: .75rem; }

@@ -1,0 +1,44 @@
+name: Collect daily weather observations
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Antall dager å hente (1–366)"
+        required: true
+        default: "7"
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: weather-observations
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --prefix api
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_WEATHER_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_WEATHER_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_WEATHER_SUBSCRIPTION_ID }}
+      - name: Archive MET observations
+        env:
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+          WEATHER_DAYS: ${{ inputs.days || '7' }}
+        run: |
+          credentials=$(az account get-access-token --resource https://storage.azure.com/ --output json)
+          token=$(printf '%s' "$credentials" | jq -r '.accessToken')
+          echo "::add-mask::$token"
+          export AZURE_STORAGE_ACCESS_TOKEN="$token"
+          export AZURE_STORAGE_TOKEN_EXPIRES_AT=$(printf '%s' "$credentials" | jq -r '.expires_on')
+          node scripts/weather-update.mjs "$WEATHER_DAYS"

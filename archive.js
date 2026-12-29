@@ -1,6 +1,7 @@
 import { fileType, thumbnail, uploadBlocks, blobUrl } from "./photo-upload.js";
 import { createTimeline } from "./timeline.js";
 import { todayISO } from "./timeline-model.js";
+import { createWeather } from "./weather.js";
 
 const $ = (selector) => document.querySelector(selector);
 const node = (tag, text, className) => {
@@ -16,6 +17,7 @@ const records = { task: [], inventory: [], prompt: [] };
 const drafts = { task: null, inventory: null, prompt: null };
 const phases = ["Frø og utstyr", "Hva vil vi dyrke?", "Såing og forberedelser", "Utplanting og stell", "Høsting og bilder", "Hageboka"];
 const timeline = createTimeline((task) => editRecord("task", task));
+createWeather();
 let busy = false;
 
 async function api(path = "", method = "GET", body) {
