@@ -63,6 +63,18 @@ test("live private Azure persistence, SAS upload, byte-exact final copy, CAS and
     assert.equal(prompt.status, 201, JSON.stringify(prompt.body));
     records.push(["prompt", prompt.body.id]);
     assert.equal((await new AzureStore().get(prompt.body.id, "prompt")).prompt, " exact\nprompt ");
+    const harvest = await handler(request("POST", "harvest", undefined, { name: `Synthetic harvest ${randomUUID()}`,
+      place: "Annet", date: todayISO(), harvestedBy: "Synthetic verification", notes: "", photoIds: [done.body.id],
+      weight: null, weightUnit: "kg", count: 3 }));
+    assert.equal(harvest.status, 201, JSON.stringify(harvest.body));
+    records.push(["harvest", harvest.body.id]);
+    assert.equal(harvest.body.weight, null);
+    assert.equal((await new AzureStore().get(harvest.body.id, "harvest")).count, 3);
+    const weighed = await handler(request("PATCH", "harvest", harvest.body.id,
+      { ...harvest.body, weight: 0.75, count: null }));
+    assert.equal(weighed.status, 200, JSON.stringify(weighed.body));
+    assert.equal(weighed.body.count, null);
+    assert.equal((await new AzureStore().get(harvest.body.id, "harvest")).weight, 0.75);
   } finally {
     for (const [partition, id] of records) await store.table.deleteEntity(partition, id);
     for (const path of paths) await store.container.getBlobClient(path).deleteIfExists();

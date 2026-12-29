@@ -39,6 +39,17 @@ Eksisterende steder og registreringer beholdes; ingen migrering er nødvendig.
 Den lokale dagboken støtter også egne steder, men dens forslag er lokale
 og blir ikke sendt til familierommet.
 
+### Høstelogg
+
+Familierommet har en delt høstelogg med vekst, dato, hage, hvem som
+høstet, notater og eventuelle arkivbilder. Registrer vekt i gram/kilo,
+antall eller begge deler. Manglende mengder er ukjente, aldri null i
+beregningene. Loggen kan filtreres på hage og år; summer vises separat
+per vekst og hage, med dekning hvis ikke alle høstinger er veid eller telt.
+Oppføringer kan redigeres eller slettes med versjonskontroll, uten å
+slette arkivbildene. Høstinger er med i «Last ned oversikten» og lagres
+i eksisterende private Azure Table, adskilt fra beholdning og oppgaver.
+
 ## Værloggen
 
 `#vaer` viser lagrede døgnmålinger fra MET Frost. Valnesfjord (Fauske,

@@ -14,6 +14,8 @@ const task = { name: "Kartlegg lyset", place: "Hjemme", notes: "", photoIds: [],
   dueDate: "", period: "Senere", completed: false, phase: 1, dependsOn: [] };
 const inventory = { name: "Vekstlys", place: "Hjemme", category: "Vekstlys", notes: "",
   quantity: "", unit: "", photoIds: [] };
+const harvest = { name: "Tomat", place: "Drivhus", notes: "", photoIds: [], date: "2027-07-20",
+  harvestedBy: "En høster", weight: 1.25, weightUnit: "kg", count: null };
 function req(method, action = "", id, body, roles = ["family"], user = "one") {
   return { method, params: { action, id }, query: {}, body, headers: {
     "x-ms-client-principal": Buffer.from(JSON.stringify({ userId: user, userDetails: user, userRoles: roles })).toString("base64"),
@@ -83,7 +85,9 @@ test("every sensitive endpoint requires invited family, not just authenticated u
   for (const [method, action, id, body] of [
     ["GET", "", undefined], ["POST", "prepare", undefined, photo], ["POST", "complete", id1, {}],
     ["PATCH", "photo", id1, meta], ["GET", "download", id1], ["GET", "task"], ["POST", "inventory", undefined, inventory],
-    ["POST", "prompt", undefined, {}], ["DELETE", "prompt", id1, { etag: "1" }]
+    ["POST", "prompt", undefined, {}], ["DELETE", "prompt", id1, { etag: "1" }],
+    ["GET", "harvest"], ["POST", "harvest", undefined, harvest],
+    ["PATCH", "harvest", id1, harvest], ["DELETE", "harvest", id1, { etag: "1" }]
   ]) {
     assert.equal((await handler(req(method, action, id, body, ["authenticated"]))).status, 403);
     const anonymous = req(method, action, id, body);
@@ -180,7 +184,8 @@ test("custom gardens persist across shared tasks, inventory, photos and prompts"
   const entries = [
     ["task", { ...task, place: ` ${place} ` }],
     ["inventory", { ...inventory, place }],
-    ["prompt", { name: "Blomsterstudie", prompt: "Et botanisk motiv.", place }]
+    ["prompt", { name: "Blomsterstudie", prompt: "Et botanisk motiv.", place }],
+    ["harvest", { ...harvest, place }]
   ];
   for (const [kind, body] of entries) {
     const created = await handler(req("POST", kind, undefined, body));
@@ -204,6 +209,44 @@ test("custom gardens persist across shared tasks, inventory, photos and prompts"
   for (const invalid of [null, "x".repeat(121), "Et\nsted"]) {
     assert.equal((await handler(req("POST", "prepare", undefined, { ...photo, place: invalid }))).status, 400);
   }
+});
+test("harvests preserve optional measured weight and counts across shared edits and deletion without deleting photos", async () => {
+  const store = new MemoryStore();
+  const handler = createHandler(store);
+  const image = await savedPhoto(store, handler);
+  const weighed = await handler(req("POST", "harvest", undefined, { ...harvest, photoIds: [image.id] }));
+  assert.equal(weighed.status, 201);
+  assert.equal(weighed.body.weight, 1.25);
+  assert.equal(weighed.body.count, null);
+  assert.equal(weighed.body.harvestedBy, harvest.harvestedBy);
+  const another = createHandler(store);
+  assert.equal((await another(req("GET", "harvest"))).body.items[0].date, harvest.date);
+  const changed = await another(req("PATCH", "harvest", weighed.body.id, { ...weighed.body,
+    name: "Squash", weight: null, count: 3 }, ["family"], "two"));
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.weight, null);
+  assert.equal(changed.body.count, 3);
+  assert.equal(changed.body.updatedBy, "two");
+  assert.equal((await handler(req("PATCH", "harvest", weighed.body.id, weighed.body))).status, 409);
+  assert.equal((await handler(req("DELETE", "harvest", weighed.body.id, { etag: weighed.body.etag }))).status, 409);
+  assert.equal((await handler(req("DELETE", "harvest", changed.body.id, { etag: changed.body.etag }))).status, 200);
+  assert.deepEqual((await handler(req("GET", "harvest"))).body.items, []);
+  assert.equal((await store.get(image.id)).status, "ready");
+  const both = await handler(req("POST", "harvest", undefined, { ...harvest, weight: 800, weightUnit: "g", count: 2 }));
+  assert.equal(both.status, 201);
+  assert.equal(both.body.weight, 800);
+  assert.equal(both.body.count, 2);
+});
+test("harvest measurements reject unknown amounts, impossible dates, unsupported units and non-integer counts", async () => {
+  const handler = createHandler(new MemoryStore());
+  for (const changes of [
+    { weight: null, count: null }, { weight: 0 }, { weight: -1 }, { weight: "1,25" },
+    { weight: Infinity }, { weight: 1e308 }, { weightUnit: "poser" }, { count: 0 },
+    { count: -1 }, { count: 1.5 }, { count: Number.MAX_SAFE_INTEGER + 1 },
+    { date: "" }, { date: "2027-02-29" }, { date: "2027-99-99" }, { harvestedBy: "" },
+    { harvestedBy: "To\nnavn" }
+  ]) assert.equal((await handler(req("POST", "harvest", undefined, { ...harvest, ...changes }))).status, 400);
+  assert.equal((await handler(req("POST", "harvest", undefined, { ...harvest, weight: null, count: 3 }))).status, 201);
 });
 test("dependency graphs reject self references, missing tasks and cycles without automatically completing", async () => {
   const store = new MemoryStore();

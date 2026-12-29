@@ -124,7 +124,7 @@
         <div class="diary-tools"><button id="refresh-archive" class="secondary" type="button">Oppdater familierommet</button><button id="export-archive" class="secondary" type="button">Last ned oversikten</button></div>
         <p class="muted">Gi hver hage, hvert drivhus eller bed et navn. Bruk samme navn på oppgaver og bilder som hører sammen.</p>
         <datalist id="archive-places"><option value="Hjemme"></option><option value="Hytta"></option><option value="Annet"></option></datalist>
-        <nav class="workspace-nav" aria-label="Familierom"><a href="#tidslinje">Årstidslinje</a><a href="#oppgaver">Oppgaver og fremdrift</a><a href="#beholdning">Det vi har</a><a href="#bilder">Bildearkiv</a><a href="#illustrasjoner">Promptbibliotek</a></nav>
+        <nav class="workspace-nav" aria-label="Familierom"><a href="#tidslinje">Årstidslinje</a><a href="#oppgaver">Oppgaver og fremdrift</a><a href="#beholdning">Det vi har</a><a href="#hostelogg">Høstelogg</a><a href="#bilder">Bildearkiv</a><a href="#illustrasjoner">Promptbibliotek</a></nav>
         <section id="oppgaver" class="section">
           <h3 class="workspace-title">Oppgaver</h3>
           <details><summary>Om de seks sesongfasene</summary>
@@ -186,6 +186,31 @@
             <div id="inventory-list"></div>
           </div>
         </section>
+        <section id="hostelogg" class="section">
+          <h3 class="workspace-title">Høstelogg</h3>
+          <p class="muted">Noter hva vi høster, hvor og hvem som høstet. Registrer vekt, antall eller begge deler.</p>
+          <div class="form-row gallery-filters">
+            <label>Hage<select id="harvest-place-filter"><option value="">Alle hager</option></select></label>
+            <label>År<select id="harvest-year-filter"><option value="">Alle år</option><option>2027</option></select></label>
+          </div>
+          <h4>Sum for utvalget</h4><div id="harvest-summary"></div>
+          <div class="diary-layout workspace-layout">
+            <form id="harvest-form">
+              <p id="harvest-editing" class="eyebrow">Ny oppføring</p>
+              <label>Hva høstet vi?<input name="name" list="harvest-crops" maxlength="160" required placeholder="Tomat, potet, squash …"></label>
+              <datalist id="harvest-crops"><option value="Tomat"></option><option value="Potet"></option><option value="Squash"></option><option value="Agurk"></option><option value="Erter"></option><option value="Salat"></option></datalist>
+              <div class="form-row"><label>Høstedato<input name="date" type="date" required></label><label>Sted / hage<input name="place" list="archive-places" maxlength="120" value="Hjemme" required></label></div>
+              <label>Høstet av<input name="harvestedBy" maxlength="120" required placeholder="Navn på den eller de som høstet"></label>
+              <div class="form-row"><label>Vekt (valgfri)<input name="weight" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" maxlength="30" placeholder="For eksempel 1,25"></label><label>Vektenhet<select name="weightUnit"><option value="kg">kg</option><option value="g">g</option></select></label></div>
+              <label>Antall (valgfritt)<input name="count" type="number" min="1" step="1" placeholder="For eksempel 3 squash"></label>
+              <p class="muted small">Vei gjerne tomat og potet. Antall passer for eksempel til squash. Tomme felt betyr at vi ikke har registrert den mengden.</p>
+              <label>Notater<textarea name="notes" rows="3" maxlength="2000" placeholder="Sort, modning eller hva vi brukte avlingen til"></textarea></label>
+              <label>Arkivbilder (valgfritt, høyst 12)<select name="photoIds" multiple size="4"></select></label>
+              <button class="button" type="submit">Lagre høsting</button> <button class="secondary" id="harvest-cancel" type="button">Ny / avbryt</button>
+            </form>
+            <div id="harvest-list"></div>
+          </div>
+        </section>
         <section id="bilder" class="section">
           <h3 class="workspace-title">Bilder</h3>
           <p class="muted">Last opp bilder fra mobilen eller kameraet. Originalfilene beholdes uendret.</p>
@@ -204,7 +229,7 @@
           </form>
           <div class="diary-tools gallery-filters"><label class="check-label">Bare bokkandidater<input id="book-filter" type="checkbox"></label><label class="check-label">Bare favoritter<input id="favorite-filter" type="checkbox"></label></div>
           <div id="gallery" class="photo-grid"></div>
-          <p class="muted">«Last ned oversikten» tar med bildeopplysninger, oppgaver, utstyr og prompter, men ikke selve bildene. Last ned originalfilene separat og behold en kopi et annet sted.</p>
+          <p class="muted">«Last ned oversikten» tar med bildeopplysninger, oppgaver, utstyr, høstinger og prompter, men ikke selve bildene. Last ned originalfilene separat og behold en kopi et annet sted.</p>
         </section>
         <section id="illustrasjoner" class="section">
           <h3 class="workspace-title">Ideer til illustrasjoner</h3>

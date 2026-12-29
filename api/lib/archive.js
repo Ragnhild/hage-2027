@@ -85,6 +85,22 @@ function workspaceFields(body, kind, previous = {}, now = new Date()) {
     const quantity = text(body.quantity, 30);
     if (quantity && (!/^\d+(?:[.,]\d+)?$/.test(quantity) || Number(quantity.replace(",", ".")) > 1000000)) fail(400, "Mengde må være et positivt tall eller tom.");
     Object.assign(fields, { category: body.category, quantity, unit: text(body.unit, 40) });
+  } else if (kind === "harvest") {
+    const date = text(body.date, 10);
+    const time = Date.parse(`${date}T12:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(time) ||
+        new Date(time).toISOString().slice(0, 10) !== date) fail(400, "Oppgi en gyldig høstedato.");
+    const harvestedBy = text(body.harvestedBy, 120);
+    if (!harvestedBy || /[\r\n]/.test(harvestedBy)) fail(400, "Oppgi hvem som høstet.");
+    const weight = body.weight ?? null;
+    const count = body.count ?? null;
+    const weightUnit = body.weightUnit ?? "kg";
+    if (!["g", "kg"].includes(weightUnit) || (weight !== null &&
+        (typeof weight !== "number" || !Number.isFinite(weight) || weight <= 0 ||
+        !Number.isFinite(weight * (weightUnit === "kg" ? 1000 : 1))))) fail(400, "Vekt må være et positivt tall i gram eller kilo.");
+    if (count !== null && (!Number.isSafeInteger(count) || count <= 0)) fail(400, "Antall må være et positivt heltall.");
+    if (weight === null && count === null) fail(400, "Oppgi vekt, antall eller begge deler.");
+    Object.assign(fields, { date, harvestedBy, weight: weight ?? "", weightUnit, count: count ?? "" });
   } else {
     text(body.prompt, 6000);
     if (!body.prompt.trim()) fail(400, "Skriv en prompt.");
@@ -100,6 +116,8 @@ function workspaceFields(body, kind, previous = {}, now = new Date()) {
 function publicWorkspace(row) {
   const { partitionKey, rowKey, timestamp, ...fields } = row;
   return { ...fields, id: rowKey, photoIds: JSON.parse(row.photoIds),
+    ...(partitionKey === "harvest" ? { weight: row.weight === "" ? null : row.weight ?? null,
+      count: row.count === "" ? null : row.count ?? null } : {}),
     ...(row.dependsOn ? { dependsOn: JSON.parse(row.dependsOn) } : {}) };
 }
 async function validateDependencies(store, id, fields) {
@@ -136,8 +154,8 @@ function createHandler(store, clock = () => new Date()) {
       if (id && !ID.test(id)) fail(400, "Ugyldig bilde-ID.");
       const body = req.body || {};
       if (JSON.stringify(body).length > 12000) fail(413, "Forespørselen er for stor.");
-      if (["task", "inventory", "prompt"].includes(action)) {
-        if (req.method === "DELETE" && action === "prompt" && id) {
+      if (["task", "inventory", "prompt", "harvest"].includes(action)) {
+        if (req.method === "DELETE" && ["prompt", "harvest"].includes(action) && id) {
           if (typeof body.etag !== "string" || body.etag.length > 200) fail(400, "Versjon mangler.");
           await store.get(id, action);
           await store.remove(id, action, body.etag);

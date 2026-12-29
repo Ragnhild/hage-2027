@@ -2,6 +2,7 @@ import { fileType, thumbnail, uploadBlocks, blobUrl } from "./photo-upload.js";
 import { createTimeline } from "./timeline.js";
 import { todayISO } from "./timeline-model.js";
 import { createWeather } from "./weather.js";
+import { filterHarvests, harvestTotals } from "./harvest-model.js";
 
 const $ = (selector) => document.querySelector(selector);
 const node = (tag, text, className) => {
@@ -13,8 +14,10 @@ const node = (tag, text, className) => {
 const notify = (text) => { $("#archive-status").textContent = text; };
 const isAzure = location.hostname === "agreeable-forest-041f30210.8.azurestaticapps.net";
 let photos = [];
-const records = { task: [], inventory: [], prompt: [] };
-const drafts = { task: null, inventory: null, prompt: null };
+const records = { task: [], inventory: [], prompt: [], harvest: [] };
+const drafts = { task: null, inventory: null, prompt: null, harvest: null };
+let signedInUser = "";
+const harvestNumber = value => new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 12 }).format(value);
 const phases = ["Frø og utstyr", "Hva vil vi dyrke?", "Såing og forberedelser", "Utplanting og stell", "Høsting og bilder", "Hageboka"];
 const timeline = createTimeline((task) => editRecord("task", task));
 createWeather();
@@ -136,7 +139,7 @@ function renderPhotos() {
     gallery.append(card);
   }
   if (!gallery.children.length) gallery.append(node("p", "Ingen bilder i dette utvalget ennå.", "empty"));
-  for (const kind of ["task", "inventory", "prompt"]) {
+  for (const kind of Object.keys(records)) {
     const select = $(`#${kind}-form`).elements.photoIds;
     const selected = new Set(Array.from(select.selectedOptions, (option) => option.value));
     select.replaceChildren();
@@ -169,6 +172,9 @@ function workspaceFields(form, kind) {
     dateLocked: form.elements.dateLocked.checked, conditionsRequired: form.elements.conditionsRequired.checked,
     conditionsReady: form.elements.conditionsReady.checked };
   if (kind === "inventory") return { ...result, category: data.category, quantity: data.quantity, unit: data.unit };
+  if (kind === "harvest") return { ...result, date: data.date, harvestedBy: data.harvestedBy,
+    weight: data.weight.trim() ? Number(data.weight.replace(",", ".")) : null,
+    weightUnit: data.weightUnit, count: data.count ? Number(data.count) : null };
   return { ...result, prompt: data.prompt, model: data.model, style: data.style, version: data.version,
     chapter: data.chapter, referenceNotes: data.referenceNotes, outputId: data.outputId,
     batch: data.batch, promptStatus: data.promptStatus };
@@ -181,7 +187,7 @@ function editRecord(kind, record) {
     const field = form.elements.namedItem(name);
     if (!field || ["photoIds", "dependsOn"].includes(name)) continue;
     if (field.type === "checkbox") field.checked = value;
-    else field.value = value;
+    else field.value = value ?? "";
   }
   for (const option of form.elements.photoIds.options) option.selected = record.photoIds.includes(option.value);
   if (kind === "task") for (const option of form.elements.dependsOn.options) option.selected = record.dependsOn.includes(option.value);
@@ -191,20 +197,50 @@ function editRecord(kind, record) {
 function resetRecord(kind) {
   drafts[kind] = null;
   $(`#${kind}-form`).reset();
+  if (kind === "harvest") {
+    $("#harvest-form").elements.date.value = todayISO();
+    $("#harvest-form").elements.harvestedBy.value = signedInUser;
+  }
   $(`#${kind}-editing`).textContent = "Ny oppføring";
 }
 function renderRecords(kind) {
   const list = $(`#${kind}-list`);
   list.replaceChildren();
-  for (const record of [...records[kind]].sort((a, b) => kind === "task" ? a.phase - b.phase || a.createdAt.localeCompare(b.createdAt) : b.updatedAt.localeCompare(a.updatedAt))) {
+  const items = kind === "harvest" ? filterHarvests(records.harvest, {
+    place: $("#harvest-place-filter").value, year: $("#harvest-year-filter").value
+  }) : [...records[kind]].sort((a, b) => kind === "task" ? a.phase - b.phase || a.createdAt.localeCompare(b.createdAt) : b.updatedAt.localeCompare(a.updatedAt));
+  if (kind === "harvest") {
+    const summary = $("#harvest-summary");
+    summary.replaceChildren();
+    for (const total of harvestTotals(items)) {
+      const amount = [];
+      if (total.grams !== null) amount.push(`${harvestNumber(total.grams >= 1000 ? total.grams / 1000 : total.grams)} ${total.grams >= 1000 ? "kg" : "g"}${total.weighed < total.entries ? ` (${total.weighed} av ${total.entries} høstinger veid)` : ""}`);
+      if (total.count !== null) amount.push(`${harvestNumber(total.count)} stk.${total.counted < total.entries ? ` (antall registrert i ${total.counted} av ${total.entries} høstinger)` : ""}`);
+      summary.append(node("p", `${total.name} · ${total.place}: ${amount.join(" · ")}`));
+    }
+  }
+  for (const record of items) {
     if (kind === "prompt" && (($("#prompt-status-filter").value && record.promptStatus !== $("#prompt-status-filter").value) ||
         ($("#prompt-batch-filter").value.trim() && !record.batch.toLowerCase().includes($("#prompt-batch-filter").value.trim().toLowerCase())))) continue;
     const card = node("article", undefined, "workspace-card");
     card.append(node("h3", record.name), node("p", kind === "task"
       ? [`${record.phase}. ${phases[record.phase - 1]}`, record.place, record.period, record.dueDate].filter(Boolean).join(" · ")
       : kind === "inventory" ? [record.category, `${record.quantity} ${record.unit}`.trim(), record.place].filter(Boolean).join(" · ")
+        : kind === "harvest" ? [record.date, record.place, `Høstet av ${record.harvestedBy}`].join(" · ")
         : ["AI-illustrasjon", record.batch || "Ingen bolk", record.promptStatus, record.model, record.version, record.chapter].filter(Boolean).join(" · "), "muted"),
     node("p", record.notes, "entry-text"));
+    if (kind === "harvest") {
+      const amount = [];
+      if (record.weight !== null) amount.push(`${harvestNumber(record.weight)} ${record.weightUnit}`);
+      if (record.count !== null) amount.push(`${harvestNumber(record.count)} stk.`);
+      card.append(node("p", amount.join(" · ")), button("Slett høsting", async () => {
+        if (!window.confirm("Slette denne høstingen? Bildene beholdes i arkivet.")) return;
+        await api(`/harvest/${record.id}`, "DELETE", { etag: record.etag });
+        if (drafts.harvest?.id === record.id) resetRecord("harvest");
+        await refresh();
+        notify("Høstingen er slettet. Arkivbildene er beholdt.");
+      }));
+    }
     if (kind === "task") {
       const blockers = record.dependsOn.map((id) => records.task.find((task) => task.id === id)).filter((task) => task && !task.completed);
       if (blockers.length) card.append(node("p", `Venter på: ${blockers.map((task) => task.name).join(", ")}`, "blocked"));
@@ -263,7 +299,8 @@ function renderRecords(kind) {
     list.append(card);
   }
   if (!list.children.length) list.append(node("p", kind === "task" ? "Ingen delte oppgaver ennå. Velg et forslag eller lag din egen."
-    : kind === "inventory" ? "Beholdningen er tom. Skriv bare ned det dere faktisk har." : "Ingen prompter er lagret. Biblioteket genererer ikke bilder.", "empty"));
+    : kind === "inventory" ? "Beholdningen er tom. Skriv bare ned det dere faktisk har."
+      : kind === "harvest" ? "Ingen høstinger i dette utvalget ennå." : "Ingen prompter er lagret. Biblioteket genererer ikke bilder.", "empty"));
   if (kind === "task") {
     const select = $("#task-form").elements.dependsOn;
     const selected = new Set(Array.from(select.selectedOptions, (option) => option.value));
@@ -277,11 +314,25 @@ function renderRecords(kind) {
   }
 }
 async function refresh() {
-  const [newPhotos, tasks, inventory, prompts] = await Promise.all([allPages(""), allPages("/task"), allPages("/inventory"), allPages("/prompt")]);
+  const [newPhotos, tasks, inventory, prompts, harvests] = await Promise.all([allPages(""), allPages("/task"), allPages("/inventory"), allPages("/prompt"), allPages("/harvest")]);
   photos = newPhotos;
   records.task = tasks;
   records.inventory = inventory;
   records.prompt = prompts;
+  records.harvest = harvests;
+  for (const [id, values, all] of [
+    ["harvest-place-filter", [...new Set(harvests.map(record => record.place))].sort((a, b) => a.localeCompare(b, "nb")), "Alle hager"],
+    ["harvest-year-filter", [...new Set(["2027", ...harvests.map(record => record.date.slice(0, 4))])].sort().reverse(), "Alle år"]
+  ]) {
+    const select = $(`#${id}`);
+    const previous = select.value;
+    select.replaceChildren(...["", ...values].map(value => {
+      const option = node("option", value || all);
+      option.value = value;
+      return option;
+    }));
+    select.value = values.includes(previous) ? previous : "";
+  }
   const places = [...new Set(["Hjemme", "Hytta", "Annet", ...photos.map((photo) => photo.place),
     ...Object.values(records).flatMap((items) => items.map((item) => item.place))].filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "nb"));
@@ -294,6 +345,7 @@ async function refresh() {
   renderRecords("task");
   renderRecords("inventory");
   renderRecords("prompt");
+  renderRecords("harvest");
   timeline.update(records.task, true);
 }
 function downloadJson(value, filename) {
@@ -321,6 +373,8 @@ async function start() {
   }
   $("#archive-access").textContent = `Innlogget som ${clientPrincipal.userDetails}. Oppgaver og bilder deles med alle i familierommet.`;
   $("#family-workspace").hidden = false;
+  signedInUser = clientPrincipal.userDetails || "";
+  resetRecord("harvest");
   await refresh();
 }
 
@@ -375,16 +429,18 @@ $("#book-filter").addEventListener("change", renderPhotos);
 $("#favorite-filter").addEventListener("change", renderPhotos);
 $("#prompt-status-filter").addEventListener("change", () => renderRecords("prompt"));
 $("#prompt-batch-filter").addEventListener("input", () => renderRecords("prompt"));
+$("#harvest-place-filter").addEventListener("change", () => renderRecords("harvest"));
+$("#harvest-year-filter").addEventListener("change", () => renderRecords("harvest"));
 $("#export-archive").addEventListener("click", async () => {
   try {
     await refresh();
     const safePhotos = photos.map(({ previewUrl, ...photo }) => photo);
     downloadJson({ version: 1, exportedAt: new Date().toISOString(), photos: safePhotos, tasks: records.task,
-      inventory: records.inventory, prompts: records.prompt }, `hage-2027-familierom-${new Date().toISOString().slice(0, 10)}.json`);
+      inventory: records.inventory, prompts: records.prompt, harvests: records.harvest }, `hage-2027-familierom-${new Date().toISOString().slice(0, 10)}.json`);
     notify("Oversikten er klar for nedlasting. Den inneholder ikke bildefilene; last ned originalene separat for sikkerhetskopi.");
   } catch (error) { notify(error.message); }
 });
-for (const kind of ["task", "inventory", "prompt"]) {
+for (const kind of Object.keys(records)) {
   const form = $(`#${kind}-form`);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
