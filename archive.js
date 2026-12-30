@@ -1,4 +1,5 @@
-import { fileType, thumbnail, uploadBlocks, blobUrl } from "./photo-upload.js";
+import { fileType, thumbnail, uploadBlocks, archiveUrl } from "./photo-upload.js";
+import { downloadOriginal } from "./archive-download.js";
 import { createTimeline } from "./timeline.js";
 import { todayISO } from "./timeline-model.js";
 import { createWeather } from "./weather.js";
@@ -25,7 +26,7 @@ let busy = false;
 
 async function api(path = "", method = "GET", body) {
   const response = await fetch(`/api/archive${path}`, { method,
-    headers: body ? { "Content-Type": "application/json", "X-Archive-Request": "1" } : {},
+    headers: { "X-Archive-Request": "1", ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || (response.status === 403
@@ -108,10 +109,10 @@ function renderPhotos() {
     const card = node("article", undefined, "photo-card");
     if (photo.previewUrl) {
       const image = node("img");
-      image.src = blobUrl(photo.previewUrl).href;
+      image.src = archiveUrl(photo.previewUrl).href;
       image.alt = photo.caption || photo.filename;
       image.loading = "lazy";
-      image.addEventListener("error", () => { image.replaceWith(node("p", "Forhåndsvisningen er utløpt. Oppdater galleriet.", "empty")); }, { once: true });
+      image.addEventListener("error", () => { image.replaceWith(node("p", "Forhåndsvisningen kunne ikke hentes. Prøv igjen senere.", "empty")); }, { once: true });
       card.append(image);
     } else card.append(node("p", "Original bevart · ingen nettleserforhåndsvisning", "empty"));
     card.append(node("p", photo.mediaKind === "illustration" ? "AI-illustrasjon" : "Foto", "pill"),
@@ -122,10 +123,7 @@ function renderPhotos() {
     }
     card.append(button("Last ned originalfil", async () => {
       const data = await api(`/download/${photo.id}`);
-      const link = node("a");
-      link.href = blobUrl(data.url).href;
-      link.rel = "noreferrer";
-      link.click();
+      await downloadOriginal(data);
     }));
     if (!photo.parentId) card.append(button("Legg til redigert versjon", () => {
       $("#photo-upload").elements.parentId.value = photo.id;
@@ -395,7 +393,7 @@ $("#photo-upload").addEventListener("submit", async (event) => {
       notify(`${index + 1}/${files.length}: klargjør ${file.name}`);
       const preview = await thumbnail(file);
       const prepared = await api("/prepare", "POST", { ...photoFields(form), filename: file.name,
-        size: file.size, contentType: fileType(file), hasPreview: Boolean(preview),
+        size: file.size, contentType: fileType(file), hasPreview: Boolean(preview), previewSize: preview?.size || 0,
         mediaKind: form.elements.mediaKind.value, parentId: form.elements.parentId.value });
       await uploadBlocks(file, prepared.uploadUrl, fileType(file), (sent, total) => {
         $("#upload-progress").value = Math.round(sent / total * 100);

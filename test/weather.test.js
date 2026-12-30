@@ -2,8 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { updateWeather } from "../scripts/weather-update.mjs";
+import { snapshotFiles, publishWeatherSnapshot } from "../scripts/weather-snapshot.mjs";
+import { weatherView } from "../weather-data.js";
 const require = createRequire(import.meta.url);
 const { stations, observationRows, frostRequest } = require("../api/lib/weather-model");
 const { WeatherStore } = require("../api/lib/weather-store");
@@ -137,7 +141,7 @@ test("daily worker backfills measured rows idempotently and does not invent reco
   assert.deepEqual(table.entries, before);
 });
 
-test("public weather API rejects writes and injected queries, exports originals, and leaves family APIs protected", async () => {
+test("internal weather snapshot reader validates queries, exports originals, and HTTP API routes stay private", async () => {
   const [row] = rows([entry([observation("min(air_temperature P1D)", 4, { qualityCode: 7 })])]);
   let reads = 0;
   const store = {
@@ -166,12 +170,62 @@ test("public weather API rejects writes and injected queries, exports originals,
   const config = JSON.parse(await readFile(new URL("../staticwebapp.config.json", import.meta.url)));
   const route = path => config.routes.find(item => item.route === path ||
     (item.route.endsWith("*") && path.startsWith(item.route.slice(0, -1))));
-  assert.deepEqual(route("/api/weather").allowedRoles, ["anonymous"]);
+  assert.deepEqual(route("/api/weather").allowedRoles, ["family"]);
+  assert.deepEqual(route("/weather-data/SN82110.json").allowedRoles, ["anonymous"]);
   assert.deepEqual(route("/api/archive/task").allowedRoles, ["family"]);
   const unavailable = createWeatherHandler({ ...store, list: async () => { throw new Error("SECRET CONNECTION"); } });
   const failure = await unavailable({ method: "GET", query: {} });
   assert.equal(failure.status, 503);
   assert(!JSON.stringify(failure.body).includes("SECRET"));
+});
+test("static weather views preserve station, period, uncertainty and original exports without database calls", () => {
+  const sample = { date: "2027-01-03", metric: "min", value: null, qualityCode: 7,
+    original: { value: 4 }, latest: { value: 4 }, sourceUrl: "https://frost.met.no/" };
+  const body = { version: 1, station: stations[0], stations, samples: [sample], range: {},
+    lastCompletedAt: retrievedAt, stationMetadata: { masl: 20 } };
+  const files = snapshotFiles([body, { ...body, samples: [sample, { ...sample, date: "2026-12-01" }] }]);
+  assert.equal(files.full.samples.length, 2);
+  assert.deepEqual(files.full.samples[1].original, { value: 4 });
+  assert.equal(files.compact.samples[1].original, undefined);
+  const view = weatherView(files.compact, new URLSearchParams("days=14"), new Date(retrievedAt));
+  assert.equal(view.range.days, 14);
+  assert.equal(view.samples.length, 1);
+  assert.equal(view.samples[0].value, null);
+  assert.equal(view.station.id, "SN82110");
+  const future = weatherView(files.full, new URLSearchParams("year=2027"), new Date("2026-12-30T10:00:00Z"));
+  assert.equal(future.range.future, true);
+  assert.deepEqual(future.samples, []);
+  assert.throws(() => weatherView(files.compact, new URLSearchParams("days=10000")), /Ugyldig/);
+  assert.throws(() => snapshotFiles([{ ...body, station: { id: "private-garden" } }]), /Invalid/);
+});
+test("snapshot publication writes compact and original files for public stations and retains history", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "hage-weather-verification-"));
+  const [row] = rows([entry([observation("min(air_temperature P1D)", -3)])]);
+  const samples = [row, { ...row, date: "2026-12-01" }].map(sample => ({
+    ...sample, originalRawJson: sample.rawJson, firstRetrievedAt: sample.retrievedAt,
+  }));
+  const store = {
+    list: async (station, from, to) => station === stations[0].id
+      ? samples.filter(sample => sample.date >= from && sample.date <= to) : [],
+    metadata: async () => ({ metadataJson: JSON.stringify({ masl: 20 }) }),
+    status: async () => ({ completedAt: retrievedAt }),
+  };
+  try {
+    await publishWeatherSnapshot(store, directory, new Date(retrievedAt));
+    assert.deepEqual((await readdir(directory)).sort(), stations.flatMap(station =>
+      [`${station.id}.json`, `${station.id}-originals.json`]).sort());
+    const full = JSON.parse(await readFile(join(directory, `${stations[0].id}-originals.json`)));
+    const compact = JSON.parse(await readFile(join(directory, `${stations[0].id}.json`)));
+    assert.deepEqual(full.samples.map(sample => sample.date), ["2026-12-01", "2027-01-03"]);
+    assert.deepEqual(full.samples[0].original, JSON.parse(row.rawJson));
+    assert.equal(compact.samples[0].original, undefined);
+    assert.equal(compact.stationMetadata, undefined);
+    assert.deepEqual(full.stations.map(station => station.id), stations.map(station => station.id));
+    await publishWeatherSnapshot(store, directory, new Date(retrievedAt));
+    assert.deepEqual(JSON.parse(await readFile(join(directory, `${stations[0].id}-originals.json`))), full);
+  } finally {
+    await rm(directory, { recursive: true });
+  }
 });
 
 test("live weather table preserves original and corrected measurements", {

@@ -1,4 +1,6 @@
 export const MAX_FILE_SIZE = 250 * 1024 * 1024;
+export const CHUNK_SIZE = 4 * 1024 * 1024;
+export const UPLOAD_CHUNK_SIZE = 1024 * 1024;
 export const FILE_TYPES = {
   jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
   heic: "image/heic", heif: "image/heif", cr2: "application/octet-stream",
@@ -27,22 +29,23 @@ export async function thumbnail(file) {
   } catch { return null; }
   finally { image?.close(); }
 }
-export function blobUrl(url) {
-  const parsed = new URL(url);
-  if (parsed.protocol !== "https:" || parsed.hostname !== "hage2027archive.blob.core.windows.net" ||
-      !parsed.pathname.startsWith("/archive/")) throw new Error("Ugyldig lagringsadresse.");
+export function archiveUrl(url, base = globalThis.location?.href || "https://agreeable-forest-041f30210.8.azurestaticapps.net/") {
+  const parsed = new URL(url, base);
+  if (parsed.origin !== new URL(base).origin || !/^\/api\/archive\/(?:upload|preview)\/[0-9a-f-]{36}$/.test(parsed.pathname)) {
+    throw new Error("Ugyldig arkivadresse.");
+  }
   return parsed;
 }
-export async function uploadBlocks(file, signedUrl, contentType, onProgress, fetcher = fetch) {
-  const base = blobUrl(signedUrl);
-  const blocks = [];
-  const size = 8 * 1024 * 1024;
-  async function put(url, body, headers) {
+export async function uploadBlocks(file, uploadUrl, contentType, onProgress, fetcher = fetch) {
+  const base = archiveUrl(uploadUrl);
+  async function put(url, body) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const response = await fetcher(url, { method: "PUT", headers, body });
+        const response = await fetcher(url, { method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/octet-stream", "X-Archive-Request": "1" }, body });
         if (response.ok) return;
-        if (response.status < 500 && response.status !== 408 && response.status !== 429) throw Object.assign(new Error(`Opplasting avvist (${response.status}). Last opp på nytt hvis tillatelsen er utløpt.`), { permanent: true });
+        const message = (await response.json().catch(() => ({}))).error || `Opplasting avvist (${response.status}).`;
+        if (response.status < 500 && response.status !== 408) throw Object.assign(new Error(message), { permanent: true });
       } catch (error) {
         if (error.permanent || attempt === 2) throw error;
       }
@@ -50,18 +53,10 @@ export async function uploadBlocks(file, signedUrl, contentType, onProgress, fet
       await new Promise((resolve) => setTimeout(resolve, 750 * (attempt + 1)));
     }
   }
-  for (let start = 0; start < file.size; start += size) {
-    const id = btoa(String(blocks.length).padStart(6, "0"));
+  for (let start = 0; start < file.size; start += UPLOAD_CHUNK_SIZE) {
     const url = new URL(base);
-    url.searchParams.set("comp", "block");
-    url.searchParams.set("blockid", id);
-    await put(url, file.slice(start, start + size), { "x-ms-version": "2023-11-03" });
-    blocks.push(id);
-    onProgress(Math.min(start + size, file.size), file.size);
+    url.searchParams.set("offset", String(start));
+    await put(url, file.slice(start, start + UPLOAD_CHUNK_SIZE));
+    onProgress(Math.min(start + UPLOAD_CHUNK_SIZE, file.size), file.size);
   }
-  const url = new URL(base);
-  url.searchParams.set("comp", "blocklist");
-  await put(url, `<?xml version="1.0" encoding="utf-8"?><BlockList>${blocks.map((id) => `<Latest>${id}</Latest>`).join("")}</BlockList>`,
-    { "Content-Type": "application/xml", "x-ms-blob-content-type": contentType,
-      "x-ms-blob-cache-control": "private, no-store", "x-ms-version": "2023-11-03" });
 }

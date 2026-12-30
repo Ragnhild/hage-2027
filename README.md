@@ -85,10 +85,14 @@ alternative offsetter telles ikke dobbelt. Modellverdier, feilverdier
 og urimelige verdier arkiveres med flagg, men brukes ikke i summer.
 Korrigerte/interpolerte og usikre målinger merkes også i visningen.
 
-`/api/weather` er et offentlig **leseendepunkt for værdata**. Bare dette
-endepunktet er unntatt fra familiekravet; `/api/archive/*` er fortsatt
-privat. Siden leser vår tabell, ikke Frost direkte. GitHub Pages viser
-lenken til Azure-værloggen.
+Jobben lager seks offentlige JSON-filer under `weather-data/`: en liten
+visningsfil og en rådatafil for hver av de tre målestasjonene. Begge
+nettstedene viser været direkte fra disse statiske filene. Offentlige
+sidevisninger gjør derfor ingen betalte tabellkall. Det gamle
+`/api/weather`-endepunktet er fjernet; alle `/api/*` krever `family`.
+Bare offentlige MET-stasjoner publiseres, aldri familierommets data.
+Snapshottene omfatter siste 366 døgn samt hele 2026 og 2027. Den private
+tabellhistorikken beholdes også utenfor dette visningsvinduet.
 
 Jobben bruker secret `FROST_CLIENT_ID` og GitHub OIDC mot den dedikerte
 identiteten `hage-2027-weather-job` i Norway East. Identiteten har
@@ -98,7 +102,10 @@ bildearkivet. Federation gjelder bare `main` i dette repositoriet.
 `AZURE_WEATHER_SUBSCRIPTION_ID` er GitHub-variabler. Ingen lagringsnøkkel
 kopieres til GitHub. MET-data og vanlige offentlige GitHub-runnere er
 gratis; tabellagring og operasjoner har en liten brukspris. Ingen ny
-App Service, SQL-database eller betalt fast plan er opprettet.
+App Service, SQL-database eller betalt fast plan er opprettet. Etter
+arkivering tester, bygger og publiserer jobben snapshottene til Azure
+og Pages. Vanlige kodeutrullinger bevarer sist publiserte værdata.
+Utrullinger serialiseres, og eldre kode publiseres ikke over nyere `main`.
 
 Kilder: [Frost](https://frost.met.no/),
 [måleperioder og kvalitetskoder](https://frost.met.no/dataclarifications.html),
@@ -168,13 +175,15 @@ Filer som ble lastet opp, beholdes selv om oppføringen ikke lagres.
 - JPEG/JPG, PNG, WebP, HEIC/HEIF; RAW: CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2.
 - Format/filnavn, oppgitt innholdstype og faktisk lagret størrelse valideres.
   Arkivet tolker ikke RAW-innhold eller garanterer at en feilmerket fil er en gyldig kamerafil.
-- Originalfiler går direkte fra nettleseren til Blob Storage i 8 MiB-blokker.
-  Hele originalen gjøres aldri om til base64 eller sendes gjennom API-et.
+- Originalfiler sendes gjennom det private API-et i **1 MiB-blokker**.
+  Serveren kontrollerer faktisk blokkstørrelse, rekkefølge og eier.
+  SHA-256 gjør identiske omforsøk trygge; endrede gjentakelser avvises.
+  Hele originalen gjøres aldri om til base64.
 - Fremdrift og opptil tre forsøk per blokk. Hold siden åpen.
   Ingen gjenopptaking etter lukking/omlasting: last opp mislykkede filer på nytt.
-  Tillatelsen varer 30 minutter; store/tregt opplastede filer kan kreve ny omgang.
+  En påbegynt opplasting utløper etter 24 timer.
 - Små JPEG-forhåndsvisninger (maks. 640 piksler) lages lokalt når nettleseren
-  kan dekode bildet. RAW og ofte HEIC beholder originalen med en ærlig
+  kan dekode bildet; forhåndsvisningen er høyst 1 MiB. RAW og ofte HEIC beholder originalen med en ærlig
   plassholder. RAW+JPEG er to separate originaler; last opp JPEG-følgebildet
   i tillegg. Ingen skjult konvertering eller AI-behandling.
 - Dato, sted, bildetekst, fotograf, favoritt og bokkandidat deles i skyen.
@@ -183,9 +192,12 @@ Filer som ble lastet opp, beholdes selv om oppføringen ikke lagres.
 - Bilder merkes enten **Dokumentarisk foto** eller **AI-illustrasjon**.
   AI-utdata er ikke dokumentasjon av noe som faktisk har skjedd.
 - Galleri henter bare indeks og små forhåndsvisninger, ikke alle originalene.
-  Oppdater ved utløpte forhåndsvisninger (15 minutter).
-  Originalnedlasting får en privat leselenke som varer fem minutter.
-  Ikke del slike lenker: de gir tilgang til den ene filen mens de er gyldige.
+  Forhåndsvisninger går gjennom API-et med fem minutters privat nettleserbuffer.
+  Originalnedlasting bruker en eierbundet økt som varer én time, med
+  **4 MiB-blokker** og høyst tre leseforsøk per blokk. Moderne nettlesere
+  strømmer til vanlig filnedlasting; uten service worker brukes en minnebuffer.
+  Utlogging eller mistet familierolle sperrer videre API-lesing.
+  Nettleseren får ingen Blob-SAS eller offentlig lagringslenke.
 - Ingen sletting av arkivbilder er eksponert på nettstedet.
 
 ### Promptbibliotek
@@ -223,24 +235,35 @@ Azure Static Web Apps **Free** bruker innebygd GitHub/Microsoft-innlogging
 og egendefinert rolle `family` tildelt via invitasjoner.
 Rollen kontrolleres både i SWA-ruter og i **hver** API-handler.
 SWA setter det betrodde principal-headeret; direkte spoofede klientheadere
-skal ikke brukes utenfor lokal testing. Skrivekall krever JSON og et
-ikke-enkelt samme-origin-header; ingen offentlig API-CORS er åpnet.
+skal ikke brukes utenfor lokal testing. Skrivekall krever JSON, bortsett
+fra rå opplastingsblokker; alle bruker et ikke-enkelt samme-origin-header.
+Cross-site forespørsler avvises; ingen offentlig API-CORS er åpnet.
+Stram CSP, HTTPS/HSTS, `nosniff`, rammesperre og begrensede
+nettlesertillatelser beskytter den offentlige siden og familierommet.
 
-Én StorageV2-konto, én privat container `archive` og én Table `photos`.
-Tabellpartisjoner: `shared` (foto), `task`, `inventory`, `prompt`.
+Én StorageV2-konto med private containere `archive` og `staging`.
+Tabellene er `photos`, `weather` og `archiveTransfers`.
+Foto-/registreringspartisjoner: `shared`, `task`, `inventory`, `prompt`,
+`harvest`; `limits` holder atomiske brukskvoter.
 Tilfeldige servergenererte UUID-er bestemmer objektbaner, ikke filnavn.
 Indeks leses med sider på inntil 60 rader; galleri/oversikter henter alle
 indekssidene. Dette er egnet for et lite familierom, ikke tusenvis av
 oppgaver eller en generell bildeplattform.
 
-Serveren gir kortvarig `create/write` SAS bare til én **staging**-blob.
+Serveren skriver kontrollerte blokker til privat **staging** med blob-lease.
 Etter størrelseskontroll kopieres originalen byte-for-byte inne i Azure
 til en separat endelig blob med `If-None-Match:*`.
-Staging-tillatelsen kan aldri overskrive den endelige originalen.
+Klienten har ingen direkte skrivetillatelse til lagringen.
 Indeksen blir synlig først etter bekreftet kopiering. Fullføring kan
 forsøkes på nytt; mislykkede opplastinger vises ikke som lagret.
-Små ufullførte indeksrader kan bli liggende; staging-blobs ryddes av
-livssyklusregelen etter mer enn ett døgn (Azure kjører regelen periodisk).
+Små ufullførte indeksrader kan bli liggende. En daglig oppryddingsjobb
+sletter midlertidige blobs av alle typer og utløpte nedlastingsøkter.
+Den har bare lese-/sletterettigheter til `staging` og `archiveTransfers`,
+ikke skrivetilgang eller tilgang til originalarkivet. Jobben kontrollerer
+disse sperrene med faktiske OIDC-forespørsler. Opprydding begynner etter
+24 timer; utløpte økter får ytterligere 24 timers sikkerhetsmargin.
+Livssyklusregelen er et ekstra vern for block-/append-blobs og kjører
+periodisk. GitHubs 60-dagers inaktivitetsbegrensning gjelder også janitoren.
 Originaler slettes ikke automatisk. Nettverksavbrudd etter kopiering kan
 etterlate en utilgjengelig original; administrativ opprydding må være
 varsom og aldri slette familiens ferdige originaler.
@@ -253,9 +276,37 @@ en sirkel. En opptatt plan gir en prøv-igjen-melding.
 
 Lagringsnøkkelen finnes bare i serverinnstillingen
 `ARCHIVE_STORAGE_CONNECTION_STRING`. Aldri i frontend, repo eller
-GitHub Actions-logg. CORS tillater bare Azure-nettstedets origin,
-blob-tilgang krever fortsatt SAS. Offentlig blobtilgang er deaktivert
+GitHub Actions-logg. Blob-CORS er fjernet: nettleseren trenger ikke
+direkte lagringstilgang. Offentlig blobtilgang er deaktivert
 på kontonivå. HTTPS/TLS 1.2 brukes.
+
+### Bruksgrenser og kostnadsvern
+
+Kvotene gjelder hele familierommet, ikke hver bruker. Serveren reserverer
+bruk atomisk før kostbar lagring/lesing og svarer `429` ved grensen.
+
+| Ressurs | Per UTC-døgn | Per UTC-måned | Samlet |
+| --- | --- | --- | --- |
+| API-forespørsler | 10 000 | 100 000 | — |
+| Opplasting, inkl. forhåndsvisning | 8 GiB / 400 filer | 30 GiB / 5 000 filer | 100 GiB / 20 000 filer |
+| Bildelesing / originaløkter | 8 GiB / 400 økter | 80 GiB / 5 000 økter | — |
+| Endrede registreringer | 400 | 5 000 | Se nedenfor |
+
+I tillegg sperres mer enn 240 forespørsler per bruker/minutt før nye
+lagringskall i samme API-instans. Registreringstakene er 1 000 oppgaver,
+1 000 beholdningsoppføringer, 5 000 prompter og 20 000 høstinger.
+Gjennomgang av oppgavegrafen begrenses også til 1 000 oppgaver.
+Mislykkede eller avbrutte reservasjoner og slettede registreringer
+refunderes ikke automatisk; grensene er konservative. Gjentatte
+nedlastingsblokker belastes med ekstra bytes. Eieren kan bevisst endre
+grensene i `api/lib/archive-limits.js` og administrere tellerne.
+
+Dette begrenser misbruk, men er **ikke et absolutt kronebeløp eller
+en garanti mot DDoS**. Anonymous trafikk møter plattformens vern og
+Free-kvoter; den får ikke lese privat lagring. Azure Free har ingen
+betalt båndbreddeoverbruk, men brukt opp gratiskvote kan gjøre siden
+utilgjengelig. Lagringsoperasjoner, lagrede bytes og lagringens utgående
+trafikk er separat målt.
 
 ### Invitasjoner
 
@@ -278,7 +329,8 @@ az staticwebapp users invite -n hage-2027 -g hage-2027-rg `
 
 Invitasjonsoutput er sensitivt; ikke lim det i repo, offentlige issues
 eller deploylogger. Administrator kan fjerne rollen i Role management.
-Allerede utstedte fil-SAS kan leve til utløp etter tilbakekalling.
+Allerede lagrede lokale filer eller bufrede forhåndsvisninger kan ikke
+tilbakekalles; videre privat API-tilgang krever fortsatt familierollen.
 Innlogget testing for virkelige kontoer krever eierens egen innlogging;
 passord skal ikke samles inn eller automatiseres.
 
@@ -332,7 +384,7 @@ Kontroller noen nedlastede originaler regelmessig.
 **LRS er lokal redundans, ikke backup** mot sletting, konto-/nøkkeltap,
 regiontap eller feilbruk. Ingen ubegrenset blobversjonering er aktivert.
 
-## Ressurser og kostnad · 29. desember 2026
+## Ressurser og kostnad · 30. desember 2026
 
 Alt er isolert i `hage-2027-rg`, eksisterende Visual Studio Enterprise
 Subscription. Ingen kosmoholm-ressurser eller data er endret.
@@ -342,7 +394,7 @@ Storage-providerregistrering var nødvendig for å opprette lagringen.
 | --- | --- | --- |
 | Static Web App `hage-2027` | Free, Central US; managed API Node 22 | Innenfor Free-kvotene, ingen Standard-oppgradering |
 | Storage `hage2027archive` | StorageV2, **Norway East**, **Standard_LRS**, **Hot** | Metered bytes, forespørsler og eventuell utgående trafikk |
-| Container / Table | Privat `archive` / `photos` | Inngår i samme lagringskontos målte bruk |
+| Containere / tabeller | Private `archive`, `staging` / `photos`, `weather`, `archiveTransfers` | Inngår i samme lagringskontos målte bruk |
 | App Service, SQL, CDN, AI, overvåking | Ikke opprettet | Ingen nye slike tjenester |
 
 Tidlig prisreferanse for Hot LRS i Norway East er omtrent
@@ -351,14 +403,19 @@ bare for datalagring, før forespørsler, forhåndsvisninger, tabeller,
 utgående trafikk, valuta og avgifter. Dette er et overslag, ikke en
 prislås. Hver fil bruker blokkforespørsler, serverkopiering og metadata.
 Microsoft-abonnementskreditt kan dekke bruk, men Storage er **ikke gratis**.
-Følg Azure Cost Management, gjerne et lavt kostnadsvarsel for ressursgruppen.
-Varsler er ikke et automatisk kostnadstak. Ingen betalt oppgradering er gjort.
+Ressursgruppen har budsjettet `hage-2027-cost-guard`: **100 NOK/måned**,
+med Owner-varsler ved faktisk 50/80/100 % og prognose på 80 %.
+Varsler er ikke et automatisk kostnadstak og kan komme forsinket.
+Abonnementets eksisterende spending limit var `On`; den ble ikke endret.
+Ingen betalt oppgradering eller betalt DDoS-plan er opprettet.
 
 Originaler lagres i Norge. Frontend distribueres globalt, mens innlogging
-og managed API/metadataflyt også behandles i SWA-plattformen i Central US;
+og managed API, metadata og opplastings-/nedlastingsblokker også behandles
+i SWA-plattformen i Central US;
 dette er ikke et løfte om at all behandling skjer i Norge.
 Free-kvoter inkluderer begrensninger for frontend, båndbredde og API.
-Store originaler omgår API-ets 30 MB/45 sekunders grense med direkte Blob-upload.
+Små blokker holder hver forespørsel under API-ets størrelsesgrense;
+svært trege forbindelser kan fortsatt kreve omforsøk.
 
 Kilder:
 - https://learn.microsoft.com/en-us/azure/static-web-apps/authentication-authorization
@@ -388,8 +445,9 @@ utvalg, konflikter, avhengigheter og prompttekst.
 
 Den valgfrie live-testen `test/azure-store.test.js` kjøres bare når
 serverinnstillingen er satt i miljøet. Den lager tydelig syntetiske
-testdata, verifiserer privat SAS-upload, SHA-256-lik originalkopi, sky-
-persistens, konflikter og oppgavelås, og rydder egne rader/blobs etterpå.
+testdata, verifiserer kontrollerte blokkopplastinger, SHA-256-lik strømmet
+original, atomiske kvoter, opprydding av alle staging-typer,
+sky-persistens, konflikter og oppgavelås, og rydder egne rader/blobs etterpå.
 Ikke skriv tilkoblingsstrengen til skjerm eller en innjekket fil.
 
 GitHub Actions tester/bygger og publiserer `dist` til Pages og Azure
@@ -397,4 +455,6 @@ på push til `main`. Azure bygger også `api` og bruker hemmeligheten
 `AZURE_STATIC_WEB_APPS_API_TOKEN`. `skip_app_build` brukes bare for
 det ferdigbygde statiske nettstedet; API-et bygges av deploy-handlingen.
 Livssykluspolicyen finnes i `scripts/storage-lifecycle.json`.
+`.github/workflows/staging-cleanup.yml` kjører kl. 09:47 UTC med en egen,
+begrenset OIDC-identitet. Begge tidsstyrte jobber kan også kjøres manuelt.
 Ingen private filer kopieres inn i `dist`.

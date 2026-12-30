@@ -5,7 +5,7 @@
       "name": "expire-incomplete-upload-staging",
       "type": "Lifecycle",
       "definition": {
-        "filters": { "blobTypes": ["blockBlob"], "prefixMatch": ["archive/staging/"] },
+        "filters": { "blobTypes": ["blockBlob", "appendBlob"], "prefixMatch": ["archive/staging/", "staging/"] },
         "actions": { "baseBlob": { "delete": { "daysAfterModificationGreaterThan": 1 } } }
       }
     }

@@ -1,0 +1,37 @@
+name: Clean expired temporary uploads
+on:
+  schedule:
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: staging-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --prefix api
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLEANUP_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_CLEANUP_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_CLEANUP_SUBSCRIPTION_ID }}
+      - name: Remove expired temporary data only
+        run: |
+          credentials=$(az account get-access-token --resource https://storage.azure.com/ --output json)
+          token=$(printf '%s' "$credentials" | jq -r '.accessToken')
+          echo "::add-mask::$token"
+          export AZURE_STORAGE_ACCESS_TOKEN="$token"
+          export AZURE_STORAGE_TOKEN_EXPIRES_AT=$(printf '%s' "$credentials" | jq -r '.expires_on')
+          node scripts/verify-cleanup-permissions.mjs
+          node scripts/staging-cleanup.mjs

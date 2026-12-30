@@ -1,5 +1,7 @@
 const { randomUUID } = require("node:crypto");
 const { scheduleFields } = require("./task-schedule");
+const { CHUNK_SIZE, UPLOAD_CHUNK_SIZE, requestGate } = require("./archive-limits");
+const { receiveChunk, finishUpload } = require("./archive-upload");
 
 const MAX_SIZE = 250 * 1024 * 1024;
 const MAX_PREVIEW = 1024 * 1024;
@@ -39,13 +41,17 @@ function authorize(req) {
     if (!encoded || encoded.length > 16000) fail(401, "Logg inn først.");
     principal = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
   } catch { fail(401, "Logg inn først."); }
-  if (!principal.userId || !Array.isArray(principal.userRoles) || !principal.userRoles.includes("family")) {
+  if (typeof principal.userId !== "string" || !principal.userId || principal.userId.length > 256 ||
+      !Array.isArray(principal.userRoles) || !principal.userRoles.includes("family")) {
     fail(403, "Arkivet er bare for invitert familie.");
   }
+  if (req.headers["sec-fetch-site"] && !["same-origin", "none"].includes(req.headers["sec-fetch-site"])) fail(403, "Ugyldig forespørsel.");
   if (req.method !== "GET") {
-    // A non-simple header plus JSON requires a same-origin browser request, not a cross-site form.
+    const binary = req.method === "POST" && req.params?.action === "upload";
+    // Non-simple headers prevent cross-site forms, including binary uploads.
     if (req.headers["x-archive-request"] !== "1" ||
-        !/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "")) fail(403, "Ugyldig forespørsel.");
+        !(binary ? /^application\/octet-stream(?:;|$)/i : /^application\/json(?:;|$)/i)
+          .test(req.headers["content-type"] || "")) fail(403, "Ugyldig forespørsel.");
   }
   return principal;
 }
@@ -126,6 +132,9 @@ async function validateDependencies(store, id, fields) {
   do {
     const page = await store.list(cursor, "task");
     tasks.push(...page.items);
+    if (tasks.length > 1000 || (tasks.length === 1000 && !tasks.some(task => task.rowKey === id))) {
+      fail(429, "Planen har nådd grensen på 1000 oppgaver. Kontakt administrator.");
+    }
     cursor = page.cursor;
   } while (cursor);
   const graph = new Map(tasks.map((task) => [task.rowKey, JSON.parse(task.dependsOn)]));
@@ -145,6 +154,7 @@ async function validateDependencies(store, id, fields) {
   visit(id);
 }
 function createHandler(store, clock = () => new Date()) {
+  const admit = requestGate(store, clock);
   return async (req) => {
     const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
     try {
@@ -152,8 +162,17 @@ function createHandler(store, clock = () => new Date()) {
       const action = req.params?.action || "";
       const id = req.params?.id;
       if (id && !ID.test(id)) fail(400, "Ugyldig bilde-ID.");
-      const body = req.body || {};
+      const uploading = req.method === "POST" && action === "upload" && id;
+      const body = uploading ? {} : req.body || {};
       if (JSON.stringify(body).length > 12000) fail(413, "Forespørselen er for stor.");
+      const bytes = uploading && (Buffer.isBuffer(req.bufferBody) ? req.bufferBody : req.body);
+      if (uploading && (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > UPLOAD_CHUNK_SIZE)) fail(413, "Opplastingsdelen er for stor eller ikke binær.");
+      await admit(principal.userId);
+      if (uploading) {
+        const offset = /^\d+$/.test(req.query?.offset || "") ? Number(req.query.offset) : NaN;
+        const result = await receiveChunk(store, id, principal.userId, req.query?.kind, offset, bytes, clock());
+        return { status: 200, headers, body: result };
+      }
       if (["task", "inventory", "prompt", "harvest"].includes(action)) {
         if (req.method === "DELETE" && ["prompt", "harvest"].includes(action) && id) {
           if (typeof body.etag !== "string" || body.etag.length > 200) fail(400, "Versjon mangler.");
@@ -180,6 +199,7 @@ function createHandler(store, clock = () => new Date()) {
           const save = async () => {
             const now = clock().toISOString();
             const newId = id || randomUUID();
+            await store.consume({ recordWrites: 1, ...(!id ? { [`${action}Records`]: 1 } : {}) }, clock());
             if (action === "task") await validateDependencies(store, newId, fields);
             let row;
             if (id) {
@@ -203,9 +223,9 @@ function createHandler(store, clock = () => new Date()) {
         const cursor = req.query?.cursor || "";
         if (cursor.length > 2000) fail(400, "Ugyldig side.");
         const page = await store.list(cursor);
-        const items = await Promise.all(page.items.map(async (row) => ({
-          ...publicEntry(row), previewUrl: row.preview ? await store.readUrl(row.preview, "", true) : ""
-        })));
+        const items = page.items.map((row) => ({
+          ...publicEntry(row), previewUrl: row.preview ? `/api/archive/preview/${row.rowKey}` : ""
+        }));
         return { status: 200, headers, body: { items, cursor: page.cursor } };
       }
       if (req.method === "POST" && action === "prepare" && !id) {
@@ -215,6 +235,9 @@ function createHandler(store, clock = () => new Date()) {
         if (!TYPES[extension] || TYPES[extension] !== body.contentType) fail(400, "Filformatet støttes ikke.");
         if (!Number.isSafeInteger(body.size) || body.size < 1 || body.size > MAX_SIZE) fail(400, "Maksimal filstørrelse er 250 MiB.");
         if (typeof body.hasPreview !== "boolean" || !["photo", "illustration"].includes(body.mediaKind)) fail(400, "Ugyldig forhåndsvisning eller bildetype.");
+        const previewSize = body.previewSize ?? 0;
+        if (!Number.isSafeInteger(previewSize) || previewSize < 0 || previewSize > MAX_PREVIEW ||
+            Boolean(previewSize) !== body.hasPreview) fail(400, "Oppgi riktig størrelse på forhåndsvisningen.");
         let parentId = "";
         if (body.parentId) {
           if (!ID.test(body.parentId)) fail(400, "Ugyldig original.");
@@ -226,32 +249,22 @@ function createHandler(store, clock = () => new Date()) {
         const row = { partitionKey: "shared", rowKey: newId, status: "pending",
           filename, size: body.size, contentType: TYPES[extension], mediaKind: body.mediaKind, ...metadata(body),
           parentId, createdAt: clock().toISOString(), uploader: principal.userId,
+          uploadProtocol: 2, previewSize, originalBlocks: "[]", previewBlocks: "[]",
           original: `originals/${newId}.${extension}`,
           staging: `staging/${newId}.${extension}`,
           preview: body.hasPreview ? `previews/${newId}.jpg` : "",
           previewStaging: body.hasPreview ? `staging/${newId}-preview.jpg` : "" };
+        await store.consume({ uploadBytes: row.size + previewSize, uploadFiles: 1 }, clock());
         await store.create(row);
+        await store.createUpload(row);
         return { status: 201, headers, body: {
-          id: newId, uploadUrl: await store.writeUrl(row.staging),
-          previewUploadUrl: row.preview ? await store.writeUrl(row.previewStaging) : "",
-          expiresMinutes: 30
+          id: newId, uploadUrl: `/api/archive/upload/${newId}?kind=original`,
+          previewUploadUrl: row.preview ? `/api/archive/upload/${newId}?kind=preview` : "",
+          chunkSize: UPLOAD_CHUNK_SIZE, expiresMinutes: 1440
         } };
       }
       if (req.method === "POST" && action === "complete" && id) {
-        let row = await store.get(id);
-        if (row.status === "ready") return { status: 200, headers, body: publicEntry(row) };
-        if (row.uploader !== principal.userId) fail(403, "Bare opplasteren kan fullføre denne opplastingen.");
-        if (clock() - new Date(row.createdAt) > 24 * 60 * 60 * 1000) fail(410, "Opplastingen er utløpt. Last opp på nytt.");
-        const original = await store.properties(row.staging);
-        if (original.size !== row.size || original.contentType !== row.contentType) fail(400, "Opplastingen er ufullstendig eller filtypen avviker.");
-        if (row.preview) {
-          const preview = await store.properties(row.previewStaging);
-          if (preview.size < 1 || preview.size > MAX_PREVIEW || preview.contentType !== "image/jpeg") fail(400, "Ugyldig forhåndsvisning.");
-          await store.copy(row.previewStaging, row.preview, preview.etag, "image/jpeg");
-        }
-        // Only staging gets write SAS. Final copies can never be overwritten by that SAS.
-        await store.copy(row.staging, row.original, original.etag, row.contentType);
-        row = await store.replace({ ...row, status: "ready" }, row.etag);
+        const row = await finishUpload(store, id, principal.userId, clock());
         return { status: 200, headers, body: publicEntry(row) };
       }
       if (req.method === "PATCH" && !action && id) fail(404, "Ukjent endepunkt.");
@@ -263,14 +276,41 @@ function createHandler(store, clock = () => new Date()) {
         return { status: 200, headers, body: publicEntry(saved) };
       }
       if (req.method === "GET" && action === "download" && id) {
+        if (req.headers["x-archive-request"] !== "1") fail(403, "Ugyldig forespørsel.");
         const row = await store.get(id);
         if (row.status !== "ready") fail(404, "Bildet finnes ikke i arkivet.");
-        return { status: 200, headers, body: { url: await store.readUrl(row.original, row.filename, false) } };
+        await store.consume({ readBytes: row.size, downloadFiles: 1 }, clock());
+        return { status: 200, headers, body: await store.startDownload(row, principal.userId, clock()) };
+      }
+      if (req.method === "GET" && action === "preview" && id) {
+        const row = await store.get(id);
+        if (row.status !== "ready" || !row.preview) fail(404, "Forhåndsvisningen finnes ikke.");
+        const size = row.previewSize || (await store.properties(row.preview)).size;
+        if (!Number.isSafeInteger(size) || size < 1 || size > MAX_PREVIEW) fail(404, "Ugyldig forhåndsvisning.");
+        await store.consume({ readBytes: size }, clock());
+        const bytes = await store.readBytes(row.preview, 0, size);
+        return { status: 200, isRaw: true, headers: { "Content-Type": "image/jpeg",
+          "Content-Length": String(bytes.length), "Cache-Control": "private, max-age=300",
+          "Vary": "Cookie", "X-Content-Type-Options": "nosniff" }, body: bytes };
+      }
+      if (req.method === "GET" && ["transfer", "content"].includes(action) && id) {
+        if (req.headers["x-archive-request"] !== "1") fail(403, "Ugyldig forespørsel.");
+        if (action === "transfer") {
+          const row = await store.transfer(id, principal.userId, clock());
+          return { status: 200, headers, body: { filename: row.filename, size: row.size, chunkSize: CHUNK_SIZE } };
+        }
+        const offset = /^\d+$/.test(req.query?.offset || "") ? Number(req.query.offset) : NaN;
+        const { row, length } = await store.reserveRead(id, principal.userId, offset, clock());
+        const bytes = await store.readBytes(row.original, offset, length);
+        return { status: 200, isRaw: true, headers: { "Content-Type": "application/octet-stream",
+          "Content-Length": String(bytes.length), "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff" }, body: bytes };
       }
       fail(404, "Ukjent endepunkt.");
     } catch (error) {
       const code = error.statusCode || error.status;
-      const status = [400, 401, 403, 404, 409, 410, 412, 413].includes(code) ? (code === 412 ? 409 : code) : 503;
+      const status = [400, 401, 403, 404, 409, 410, 412, 413, 429].includes(code) ? (code === 412 ? 409 : code) : 503;
+      if (status === 429) headers["Retry-After"] = String(error.retryAfter || 60);
       const message = code === 412 ? "En annen har endret oppføringen. Oppdater familierommet før du lagrer igjen."
         : error.status ? error.message : status === 404 ? "Filen eller bildet finnes ikke. Fullfør opplastingen først."
           : status === 409 ? "Oppføringen endres akkurat nå. Oppdater og prøv igjen."
@@ -279,4 +319,4 @@ function createHandler(store, clock = () => new Date()) {
     }
   };
 }
-module.exports = { createHandler, MAX_SIZE, TYPES };
+module.exports = { createHandler, authorize, MAX_SIZE, TYPES };

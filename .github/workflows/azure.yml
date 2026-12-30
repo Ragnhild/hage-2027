@@ -19,6 +19,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: node scripts/restore-weather.mjs
       - name: Deploy to Azure Free
         uses: Azure/static-web-apps-deploy@v1
         with:

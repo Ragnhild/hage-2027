@@ -1,3 +1,5 @@
+import { WEATHER_STATIONS, weatherView } from "./weather-data.js";
+
 const $ = selector => document.querySelector(selector);
 const node = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -27,10 +29,13 @@ export function createWeather() {
     return params;
   }
   async function read(download = false) {
-    const response = await fetch(`/api/weather?${query(download)}`, { cache: "no-store" });
+    const params = query(download);
+    const station = params.get("station") || WEATHER_STATIONS[0];
+    if (!WEATHER_STATIONS.includes(station)) throw new Error("Velg en gyldig målestasjon.");
+    const response = await fetch(`./weather-data/${station}${download ? "-originals" : ""}.json`);
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error || "Værloggen kunne ikke leses.");
-    return body;
+    return weatherView(body, params);
   }
   function render() {
     const { station, range, samples } = data;
@@ -134,9 +139,5 @@ export function createWeather() {
     } catch (error) { status(error.message); }
     finally { $("#weather-download").disabled = false; }
   });
-  if (location.hostname === "agreeable-forest-041f30210.8.azurestaticapps.net") refresh();
-  else {
-    $("#weather-refresh").disabled = true;
-    status("Værloggen ligger på Azure-adressen. Bruk lenken nedenfor.");
-  }
+  refresh();
 }
